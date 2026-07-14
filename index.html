@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP | Planner Coach — CRM v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F5F3EF;--cream-dark:#EDE9E1;--cream-hover:#E8E3D8;
+  --surface:#FFFFFF;--gold:#B8A48A;--gold-dark:#8A7560;--gold-light:#D4C4AE;--gold-bg:#FAF6F0;
+  --text:#1A1A1A;--text-sec:#6B6560;--text-muted:#A09890;
+  --border:#E8E4DC;--border-strong:#C8C0B0;
+  --success:#4A9070;--success-bg:#EAF5EE;
+  --warning:#C87840;--warning-bg:#FEF3E8;
+  --danger:#C84040;--danger-bg:#FEEAEA;
+  --info:#4070C8;--info-bg:#EAF0FE;
+  --purple:#6040A0;--purple-bg:#F0EAF8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);font-size:14px;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.hdr{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:14px;flex-shrink:0;z-index:100}
+.logo{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:500;letter-spacing:2px;white-space:nowrap}
+.logo span{color:var(--gold)}
+.hdr-div{width:1px;height:22px;background:var(--border)}
+.hdr-pair{font-size:13px;color:var(--text-sec);flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hdr-pair strong{color:var(--text);font-weight:500}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.gcal-btn{display:flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-size:11px;color:var(--text-sec);background:var(--surface);cursor:pointer;font-family:inherit}
+.gcal-btn:hover{border-color:var(--gold);color:var(--gold-dark);background:var(--gold-bg)}
+.gcal-dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0}
+.gcal-dot.on{background:var(--success)}
+.layout{display:flex;flex:1;overflow:hidden}
+/* SIDEBAR */
+.sb{width:256px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.sb-search{padding:8px 12px;border-bottom:1px solid var(--border)}
+.sb-search input{width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:inherit;outline:none;background:var(--cream)}
+.sb-search input:focus{border-color:var(--gold);background:var(--surface)}
+.sb-lbl{padding:8px 14px 4px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);font-weight:500}
+.sb-new{margin:8px 12px;padding:7px 12px;background:var(--gold);color:#fff;border:none;border-radius:6px;font-size:13px;font-family:inherit;cursor:pointer;font-weight:500;text-align:left}
+.sb-new:hover{background:var(--gold-dark)}
+.sb-provs-btn{margin:0 12px 8px;padding:6px 12px;background:none;color:var(--text-sec);border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:inherit;cursor:pointer;text-align:left}
+.sb-provs-btn:hover{background:var(--cream);color:var(--gold-dark);border-color:var(--gold)}
+.sb-provs-btn.act{background:var(--gold-bg);color:var(--gold-dark);border-color:var(--gold);font-weight:500}
+.stage-item{display:flex;align-items:center;gap:8px;padding:6px 14px;cursor:pointer;border-left:2px solid transparent}
+.stage-item:hover{background:var(--cream)}
+.stage-item.act{background:var(--cream-dark);border-left-color:var(--gold)}
+.stage-name{flex:1;font-size:13px;color:var(--text-sec)}
+.stage-item.act .stage-name{color:var(--text);font-weight:500}
+.stage-cnt{font-size:11px;background:var(--cream-dark);color:var(--text-muted);padding:1px 6px;border-radius:10px}
+.stage-item.act .stage-cnt{background:var(--gold-light);color:var(--gold-dark)}
+.sb-couples{flex:1;overflow-y:auto;border-top:1px solid var(--border)}
+.cp-item{padding:8px 14px;cursor:pointer;border-bottom:1px solid var(--border);border-left:2px solid transparent}
+.cp-item:hover{background:var(--cream)}
+.cp-item.act{background:var(--cream-dark);border-left-color:var(--gold)}
+.cp-name{font-size:13px;font-weight:500}
+.cp-meta{font-size:11px;color:var(--text-muted);margin-top:1px}
+.cp-wa{font-size:11px;color:var(--gold-dark);margin-top:1px}
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--text-muted)}
+.empty-logo{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--gold-light)}
+/* FICHA HEADER */
+.fhdr{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:flex-start;gap:12px;flex-shrink:0}
+.fname{flex:1}
+.fname h2{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:500}
+.fname .fsub{font-size:12px;color:var(--text-muted);margin-top:2px}
+.fbadges{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px}
+.b-lead{background:var(--cream-dark);color:var(--text-sec)}
+.b-cita{background:var(--info-bg);color:var(--info)}
+.b-neg{background:var(--warning-bg);color:var(--warning)}
+.b-activo{background:var(--success-bg);color:var(--success)}
+.b-prod{background:var(--purple-bg);color:var(--purple)}
+.b-ejecutado{background:var(--success-bg);color:var(--success)}
+.b-perdido{background:var(--danger-bg);color:var(--danger)}
+.b-paquete{background:var(--gold-light);color:var(--gold-dark)}
+.b-wa{background:var(--info-bg);color:var(--info)}
+.fcontrols{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex-shrink:0}
+.etapa-sel{padding:3px 8px;border:1px solid var(--border);border-radius:20px;font-size:12px;font-family:inherit;color:var(--text-sec);background:var(--surface);cursor:pointer;outline:none}
+.btn-save{padding:5px 13px;background:var(--gold);color:#fff;border:none;border-radius:6px;font-size:12px;font-family:inherit;cursor:pointer;font-weight:500}
+.btn-save:hover{background:var(--gold-dark)}
+.btn-del{padding:4px 9px;background:none;color:var(--danger);border:1px solid var(--danger);border-radius:6px;font-size:11px;font-family:inherit;cursor:pointer}
+/* TABS */
+.tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;padding:0 20px;overflow-x:auto;flex-shrink:0}
+.tab{padding:8px 12px;font-size:12px;color:var(--text-sec);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.act{color:var(--gold-dark);border-bottom-color:var(--gold);font-weight:500}
+.tc{padding:18px 20px;display:none}
+.tc.act{display:block}
+/* SECTIONS */
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:9px;margin-bottom:12px;overflow:hidden}
+.sec-hdr{padding:10px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+.sec-hdr h3{font-size:13px;font-weight:500;flex:1;letter-spacing:.2px}
+.sec-icon{font-size:10px;color:var(--gold)}
+.sec-body{padding:13px}
+.sec-body.coll{display:none}
+/* FORM */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fg.g3{grid-template-columns:1fr 1fr 1fr}
+.fg.g1{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);font-weight:500}
+.field input,.field select,.field textarea{padding:6px 9px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;color:var(--text);background:var(--surface);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+.field textarea{resize:vertical;min-height:70px}
+/* CONTACTOS LEAD */
+.contact-item{background:var(--cream);border:1px solid var(--border);border-radius:7px;padding:9px 11px;margin-bottom:7px}
+.contact-hdr{display:flex;align-items:center;gap:8px}
+.contact-date{font-size:11px;color:var(--text-muted)}
+.canal-badge{font-size:11px;padding:1px 8px;border-radius:20px;font-weight:500}
+.canal-wa{background:#DCF8C6;color:#075E54}
+.canal-call{background:var(--info-bg);color:var(--info)}
+.contact-nota{font-size:13px;margin-top:4px}
+/* SEGUIMIENTO NEG */
+.seg-item{background:var(--cream);border:1px solid var(--border);border-radius:7px;padding:9px 11px;margin-bottom:7px}
+.seg-date{font-size:11px;color:var(--text-muted)}
+.seg-nota{font-size:13px;margin-top:3px}
+.seg-tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;margin-top:5px}
+.btn-add{display:flex;align-items:center;gap:5px;padding:7px 12px;border:1px dashed var(--border-strong);border-radius:7px;background:none;font-size:12px;color:var(--text-muted);cursor:pointer;font-family:inherit;width:100%;margin-top:7px}
+.btn-add:hover{border-color:var(--gold);color:var(--gold-dark);background:var(--gold-bg)}
+/* CITA CARD */
+.cita-card{border:1px solid var(--gold);border-radius:8px;padding:11px 13px;background:var(--gold-bg);margin-bottom:12px}
+.cita-card h4{font-size:13px;font-weight:500;color:var(--gold-dark);margin-bottom:5px}
+/* PAGOS */
+.pago-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pago-card{background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:11px}
+.pago-lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px}
+.pago-amt{font-family:'Cormorant Garamond',serif;font-size:20px}
+.pago-status{display:flex;align-items:center;gap:4px;font-size:11px;margin-top:5px}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-paid{background:var(--success)}.dot-pend{background:var(--warning)}
+.descuento-row{background:var(--success-bg);border:1px solid var(--success);border-radius:6px;padding:8px 11px;font-size:13px;color:var(--success);margin-bottom:8px}
+/* MOVILIDAD */
+.movil-card{background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:11px 13px;margin-bottom:12px}
+/* PRESUPUESTO */
+.presup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.presup-block{background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:10px 11px}
+.presup-block.inactive{opacity:.4}
+.presup-cat{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:3px}
+.presup-amt{font-family:'Cormorant Garamond',serif;font-size:18px}
+.presup-pct{font-size:11px;color:var(--text-muted)}
+.presup-items{border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.presup-row{display:grid;grid-template-columns:1fr 100px 100px;border-bottom:1px solid var(--border)}
+.presup-row:last-child{border-bottom:none}
+.presup-row.hd{background:var(--cream)}
+.presup-row div{padding:7px 10px;font-size:13px}
+.presup-row.hd div{padding:6px 10px;font-size:10px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase}
+.presup-sect{background:var(--cream-dark);grid-column:1/-1;padding:4px 10px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dark);font-weight:500}
+.presup-warn{font-size:12px;color:var(--warning);padding:7px 10px;background:var(--warning-bg);border-radius:6px;margin-top:8px}
+.presup-ok{font-size:12px;color:var(--success);padding:7px 10px;background:var(--success-bg);border-radius:6px;margin-top:8px}
+/* PROVEEDORES CONFIG */
+.prov-table{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.prov-row{border-bottom:1px solid var(--border)}
+.prov-row:last-child{border-bottom:none}
+.prov-row-main{display:grid;grid-template-columns:1fr 155px;align-items:center;padding:7px 11px;gap:8px}
+.prov-row.hd .prov-row-main{background:var(--cream)}
+.prov-row-main .prov-name{font-size:13px}
+.prov-row.hd .prov-name{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted)}
+.prov-origen-sel{font-size:12px;padding:3px 8px;border:1px solid var(--border);border-radius:20px;font-family:inherit;background:var(--surface);cursor:pointer;outline:none;color:var(--text-sec);width:100%}
+.origen-ap{border-color:var(--gold)!important;color:var(--gold-dark)!important;background:var(--gold-bg)!important}
+.origen-novios{border-color:var(--info)!important;color:var(--info)!important;background:var(--info-bg)!important}
+.prov-extra{padding:0 11px 9px;background:var(--cream)}
+.prov-extra .fg{gap:8px}
+/* ESTRELLAS */
+.stars{display:flex;gap:3px;align-items:center}
+.star{font-size:16px;cursor:pointer;color:#ddd;transition:color .1s}
+.star.on{color:#F4B942}
+.star:hover{color:#F4B942}
+/* GESTIÓN TAREAS */
+.tarea-row{display:flex;align-items:flex-start;gap:9px;padding:9px 13px;border-top:1px solid var(--border);transition:background .1s}
+.tarea-row:hover{background:var(--cream)}
+.tarea-row.done{opacity:.4}
+.tarea-row.na{opacity:.3;background:var(--cream)}
+.tarea-info{flex:1;min-width:0}
+.tarea-name{font-size:13px;line-height:1.4}
+.tarea-prov-name{font-size:11px;color:var(--gold-dark);margin-top:2px;font-weight:500}
+.tarea-meta{display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;align-items:center}
+.tarea-prov{font-size:11px;padding:1px 6px;border-radius:20px;background:var(--cream-dark);color:var(--text-muted)}
+.tarea-sug{font-size:11px;color:var(--text-muted);font-style:italic}
+.tarea-controls{display:flex;align-items:flex-start;gap:7px;flex-shrink:0}
+.resp-btns{display:flex;gap:3px;flex-wrap:wrap}
+.rb{padding:2px 6px;border:1px solid var(--border);border-radius:20px;font-size:10px;color:var(--text-sec);background:var(--surface);cursor:pointer;font-family:inherit}
+.rb.wp{background:var(--gold-light);color:var(--gold-dark);border-color:var(--gold)}
+.rb.wa{background:var(--info-bg);color:var(--info);border-color:var(--info)}
+.rb.nov{background:var(--success-bg);color:var(--success);border-color:var(--success)}
+.tarea-date-wrap{display:flex;flex-direction:column;gap:2px;align-items:flex-end}
+.date-input{font-size:11px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;font-family:inherit;color:var(--text);background:var(--surface)}
+.date-input:focus{outline:none;border-color:var(--gold)}
+.t-check{width:14px;height:14px;accent-color:var(--gold);cursor:pointer;flex-shrink:0;margin-top:3px}
+.tarea-status{display:flex;gap:4px;flex-shrink:0}
+.status-btn{font-size:10px;padding:2px 6px;border:1px solid var(--border);border-radius:20px;cursor:pointer;font-family:inherit;background:var(--surface);color:var(--text-sec)}
+.status-btn.done{background:var(--success-bg);color:var(--success);border-color:var(--success)}
+.status-btn.na{background:var(--cream-dark);color:var(--text-muted);border-color:var(--border)}
+/* DOCS */
+.docs-table{border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.docs-hd{display:grid;grid-template-columns:1fr 80px 80px;background:var(--cream);border-bottom:1px solid var(--border)}
+.docs-hd div{padding:6px 10px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);text-align:center}
+.docs-hd div:first-child{text-align:left}
+.doc-row{display:grid;grid-template-columns:1fr 80px 80px;border-bottom:1px solid var(--border)}
+.doc-row:last-child{border-bottom:none}
+.doc-row div{display:flex;align-items:center;justify-content:center;padding:7px 10px;font-size:13px}
+.doc-row div:first-child{justify-content:flex-start}
+/* GUIA DE EVENTO */
+.guia-table{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.guia-hd{display:grid;grid-template-columns:1fr 110px 100px 110px;background:var(--cream);border-bottom:1px solid var(--border)}
+.guia-hd div{padding:6px 8px;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted)}
+.guia-row{display:grid;grid-template-columns:1fr 110px 100px 110px;border-bottom:1px solid var(--border);align-items:center}
+.guia-row:last-child{border-bottom:none}
+.guia-row div{padding:6px 8px;font-size:13px}
+.guia-row input[type=text]{width:100%;border:none;background:none;font-size:13px;font-family:inherit;outline:none;padding:0}
+.guia-row input[type=text]:focus{background:var(--cream)}
+.guia-section{background:var(--cream-dark);grid-column:1/-1;padding:4px 8px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dark);font-weight:500}
+/* FOTOS */
+.foto-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.foto-item{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--cream)}
+.foto-img{width:100%;height:100px;object-fit:cover;display:block}
+.foto-img-placeholder{width:100%;height:100px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:24px;background:var(--cream-dark)}
+.foto-info{padding:6px 8px}
+.foto-nombre{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foto-fecha{font-size:11px;color:var(--text-muted)}
+/* MODULO PROVEEDORES */
+.prov-modulo{padding:18px 20px}
+.prov-modulo h2{font-family:'Cormorant Garamond',serif;font-size:22px;margin-bottom:14px}
+.prov-card{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:13px;margin-bottom:10px}
+.prov-card-hdr{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.prov-card-info{flex:1}
+.prov-card-nombre{font-size:14px;font-weight:500}
+.prov-card-rubro{font-size:12px;color:var(--text-sec)}
+.prov-card-tel{font-size:12px;color:var(--text-muted)}
+.prov-avg{display:flex;align-items:center;gap:4px;margin-top:3px}
+.prov-resenas{border-top:1px solid var(--border);margin-top:8px;padding-top:8px}
+.resena-item{padding:7px 0;border-bottom:1px solid var(--border)}
+.resena-item:last-child{border-bottom:none}
+.resena-boda{font-size:11px;color:var(--text-muted)}
+.resena-texto{font-size:13px;margin-top:3px}
+/* RSVP */
+.rsvp-card{border:1px dashed var(--gold);border-radius:8px;padding:11px 13px;background:var(--gold-bg);display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.rsvp-info{flex:1}
+.rsvp-info h4{font-size:13px;font-weight:500}
+.rsvp-info p{font-size:12px;color:var(--text-sec);margin-top:2px}
+.toggle{position:relative;width:34px;height:19px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-sl{position:absolute;inset:0;background:var(--border-strong);border-radius:20px;cursor:pointer;transition:.2s}
+.toggle-sl:before{content:'';position:absolute;width:13px;height:13px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+.toggle-sl{background:var(--gold)}
+.toggle input:checked+.toggle-sl:before{transform:translateX(15px)}
+/* ACCIONES */
+.act-bar{display:flex;gap:8px;margin-top:16px;padding-top:13px;border-top:1px solid var(--border);flex-wrap:wrap}
+.btn-p{padding:7px 15px;background:var(--gold);color:#fff;border:none;border-radius:6px;font-size:13px;font-family:inherit;cursor:pointer;font-weight:500}
+.btn-p:hover{background:var(--gold-dark)}
+.btn-s{padding:7px 14px;background:none;color:var(--text-sec);border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;cursor:pointer}
+.btn-s:hover{background:var(--cream)}
+.btn-danger{padding:7px 13px;background:none;color:var(--danger);border:1px solid var(--danger);border-radius:6px;font-size:13px;font-family:inherit;cursor:pointer}
+/* MODALES */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;z-index:1000}
+.modal-ov.open{display:flex}
+.modal{background:var(--surface);border-radius:12px;padding:20px;width:460px;max-height:82vh;overflow-y:auto}
+.modal h3{font-family:'Cormorant Garamond',serif;font-size:18px;margin-bottom:13px}
+.modal-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.btn-cancel{padding:6px 13px;border:1px solid var(--border);border-radius:6px;background:none;cursor:pointer;font-family:inherit;color:var(--text-sec)}
+.btn-ok{padding:6px 16px;border:none;border-radius:6px;background:var(--gold);color:#fff;cursor:pointer;font-family:inherit;font-weight:500}
+.btn-ok:hover{background:var(--gold-dark)}
+/* ALERTS */
+.ejec-alert{display:flex;align-items:center;gap:10px;padding:9px 13px;background:var(--warning-bg);border:1px solid var(--warning);border-radius:8px;margin-bottom:12px;font-size:13px;color:var(--warning)}
+.perdido-en{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--danger-bg);color:var(--danger)}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="logo">AP <span>|</span> PLANNER COACH</div>
+  <div class="hdr-div"></div>
+  <div class="hdr-pair" id="hdr-pair">Selecciona una pareja</div>
+  <div class="hdr-r">
+    <button class="gcal-btn" onclick="connectGCal()">
+      <span class="gcal-dot" id="gcal-dot"></span>
+      <span id="gcal-lbl">Conectar Google Calendar</span>
+    </button>
+  </div>
+</div>
+<div class="layout">
+  <div class="sb">
+    <div class="sb-search">
+      <input id="sb-search-input" placeholder="Buscar novia o celular..." oninput="busqueda=this.value;renderSB()">
+    </div>
+    <button class="sb-new" onclick="openModal('modal-new')">+ Nueva pareja</button>
+    <button class="sb-provs-btn" onclick="showProvModulo=true;activaId=null;renderSB();renderMain()">★ Directorio de proveedores</button>
+    <div class="sb-lbl">Etapas</div>
+    <div id="sb-nav"></div>
+    <div class="sb-lbl" style="margin-top:5px">Parejas</div>
+    <div class="sb-couples" id="sb-list"></div>
+  </div>
+  <div class="main" id="main"></div>
+</div>
+
+<!-- MODAL NUEVA PAREJA -->
+<div class="modal-ov" id="modal-new">
+  <div class="modal">
+    <h3>Nueva pareja</h3>
+    <div class="fg" style="gap:10px">
+      <div class="field"><label>Nombre novia</label><input id="np-novia" placeholder="Nombre completo"></div>
+      <div class="field"><label>Nombre novio</label><input id="np-novio" placeholder="Nombre completo"></div>
+      <div class="field"><label>Celular novia</label><input id="np-cel" placeholder="+51 9XX XXX XXX"></div>
+      <div class="field"><label>Fecha tentativa</label><input type="date" id="np-fecha"></div>
+      <div class="field"><label>Tipo de evento</label><select id="np-tipo">
+        <option value="boda">Boda</option>
+        <option value="quinceanero">Quinceañero</option>
+        <option value="otro">Otro</option>
+      </select></div>
+      <div class="field"><label>Invitados aprox.</label><input type="number" id="np-inv" placeholder="120"></div>
+      <div class="field"><label>Presupuesto aprox. (S/)</label><input type="number" id="np-pres"></div>
+      <div class="field"><label>Vendedor/a</label><input id="np-vend" placeholder="Camila"></div>
+    </div>
+    <div class="modal-acts">
+      <button class="btn-cancel" onclick="closeModal('modal-new')">Cancelar</button>
+      <button class="btn-ok" onclick="crearPareja()">Crear ficha</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONTACTO LEAD -->
+<div class="modal-ov" id="modal-contacto">
+  <div class="modal">
+    <h3>Registrar contacto</h3>
+    <div class="fg g1" style="gap:10px">
+      <div class="field"><label>Fecha</label><input type="date" id="mc-fecha"></div>
+      <div class="field"><label>Canal</label><select id="mc-canal">
+        <option value="whatsapp">WhatsApp</option>
+        <option value="llamada">Llamada</option>
+      </select></div>
+      <div class="field"><label>¿Qué dijo la novia? ¿Cómo quedó?</label>
+        <textarea id="mc-nota" rows="4" placeholder="Resumen de la conversación, lo que la novia contó..."></textarea>
+      </div>
+    </div>
+    <div class="modal-acts">
+      <button class="btn-cancel" onclick="closeModal('modal-contacto')">Cancelar</button>
+      <button class="btn-ok" onclick="guardarContacto()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SEGUIMIENTO NEG -->
+<div class="modal-ov" id="modal-seg">
+  <div class="modal">
+    <h3>Registrar seguimiento</h3>
+    <div class="fg g1" style="gap:10px">
+      <div class="field"><label>Fecha</label><input type="date" id="seg-f"></div>
+      <div class="field"><label>Nota / Resumen</label>
+        <textarea id="seg-n" rows="4" placeholder="Qué se conversó, decisiones, próximos pasos..."></textarea>
+      </div>
+      <div class="field"><label>Estado</label><select id="seg-e">
+        <option value="contactado">Contactado</option>
+        <option value="interesado">Interesado</option>
+        <option value="dudando">Dudando</option>
+        <option value="sin_respuesta">Sin respuesta</option>
+        <option value="perdido">Perdido</option>
+      </select></div>
+    </div>
+    <div class="modal-acts">
+      <button class="btn-cancel" onclick="closeModal('modal-seg')">Cancelar</button>
+      <button class="btn-ok" onclick="guardarSeg()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AGREGAR PROVEEDOR -->
+<div class="modal-ov" id="modal-addprov">
+  <div class="modal">
+    <h3>Agregar proveedor</h3>
+    <div class="fg g1" style="gap:10px">
+      <div class="field"><label>Nombre del proveedor</label><input id="ap-nombre" placeholder="Ej: Cabina de fotos, Baños portátiles..."></div>
+      <div class="field"><label>Origen</label><select id="ap-origen" onchange="checkOrigenProv()">
+        <option value="ap">Gestiona AP</option>
+        <option value="novios">Trae la novia</option>
+      </select></div>
+      <div id="ap-extra" style="display:none;grid-column:1/-1">
+        <div class="fg" style="gap:10px">
+          <div class="field"><label>Nombre del proveedor (empresa)</label><input id="ap-cont-nombre" placeholder="Nombre o empresa"></div>
+          <div class="field"><label>Contacto / teléfono</label><input id="ap-cont-tel" placeholder="+51 9XX XXX XXX"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-acts">
+      <button class="btn-cancel" onclick="closeModal('modal-addprov')">Cancelar</button>
+      <button class="btn-ok" onclick="guardarAddProv()">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FOTO -->
+<div class="modal-ov" id="modal-foto">
+  <div class="modal">
+    <h3>Agregar foto</h3>
+    <div class="fg g1" style="gap:10px">
+      <div class="field"><label>Descripción</label><input id="foto-nombre" placeholder="Ej: Muestra de mesa catering, Prueba vestido..."></div>
+      <div class="field"><label>Foto</label><input type="file" id="foto-file" accept="image/*" style="font-size:13px;padding:6px 0"></div>
+    </div>
+    <div class="modal-acts">
+      <button class="btn-cancel" onclick="closeModal('modal-foto')">Cancelar</button>
+      <button class="btn-ok" onclick="guardarFoto()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let syncOnline = false;
+
+/* ============================================================
+   CONSTANTES Y DATOS BASE
+   ============================================================ */
+const WA = {andrea:'Andrea',claudia:'Claudia'};
+const VENDEDOR_DEFAULT = 'Camila';
+
+const ETAPAS = [
+  {id:'lead',       label:'Leads',             color:'b-lead'},
+  {id:'cita',       label:'Con cita',          color:'b-cita'},
+  {id:'negociacion',label:'En negociación',    color:'b-neg'},
+  {id:'activo',     label:'Clientes activos',  color:'b-activo'},
+  {id:'produccion', label:'En producción',     color:'b-prod'},
+  {id:'ejecutado',  label:'Ejecutados',        color:'b-ejecutado'},
+  {id:'perdido',    label:'Perdidos',          color:'b-perdido'},
+];
+
+const PAQUETES = ['Wedding Day','Wedding Parcial','Wedding Total','Wedding Coach','La Productora'];
+const PRECIO_PKG = {'Wedding Day':2900,'Wedding Parcial':5900,'Wedding Total':8900,'Wedding Coach':0,'La Productora':0};
+const PAQUETES_SIMPLES = ['Wedding Coach','La Productora'];
+
+const PCT_DIV = {
+  todo:    {r:0.78,c:0.09,i:0.13},
+  rec_cer: {r:0.90,c:0.10,i:0},
+  rec_img: {r:0.86,c:0,   i:0.14},
+  solo_rec:{r:1,   c:0,   i:0},
+};
+
+const CATERING_PAX = {20:18000,30:22000,40:26500,50:31470,60:33500,70:35000,80:36350,100:39980,120:44460,150:48680,200:58300,250:66840,300:74000};
+
+const PCT_REC = [
+  {n:'Catering integral',     pct:0.56},
+  {n:'Local / jardín',        pct:0.10},
+  {n:'Fotografía y video',    pct:0.13},
+  {n:'DJ',                    pct:0.08},
+  {n:'Torta',                 pct:0.04},
+  {n:'Grupo electrógeno',     pct:0.02},
+  {n:'Licores',               pct:null,fixed:true},
+  {n:'Hora loca',             pct:null,fixed:true,opc:true},
+];
+const PCT_IMG = [
+  {n:'Vestido de novia',      pct:0.40},
+  {n:'Maquillaje y peinado',  pct:0.24},
+  {n:'Traje de novio',        pct:0.14},
+  {n:'Bouquet + boutonnière', pct:0.10},
+  {n:'Hotel de preparación',  pct:0.09},
+  {n:'Tiara / accesorios',    pct:0.03},
+];
+
+/* Proveedores base en orden de prioridad */
+const PROVS_BASE = [
+  'Local','Catering','Fotografía','Video','DJ','Orquesta',
+  'Coro / Música ceremonia','Maquillaje y peinado','Vestido de novia',
+  'Traje de novio','Alianzas','Torta','Hora loca','Bouquet y flores',
+  'Clases de baile','Traslado invitados','Recuerdos','Auto novios',
+  'Noche de bodas','Invitaciones','Lista de regalos'
+];
+
+const PROV_PRIORIDAD = [
+  'Planificación AP','Local','Catering','Fotografía','Video','DJ','Orquesta',
+  'Coro / Música ceremonia','Iglesia','Municipalidad','Maquillaje y peinado',
+  'Vestido de novia','Traje de novio','Bouquet y flores','Clases de baile',
+  'Torta','Hora loca','Alianzas','Invitaciones','Traslado invitados',
+  'Recuerdos','Auto novios','Noche de bodas','Lista de regalos'
+];
+
+/* Lógica de proveedores de ceremonia según cascada */
+function getProvsCeremonia(p) {
+  const cer = Array.isArray(p.tipo_ceremonia) ? p.tipo_ceremonia : [];
+  const donde = p.cer_donde || 'iglesia'; // iglesia | local
+  const apGestiona = p.cer_ap_gestiona !== false;
+  const mismoDia = p.cer_mismo_dia !== false;
+  const civilDonde = p.cer_civil_donde || 'iglesia'; // iglesia | local | recepcion
+
+  if (!cer.length) return [];
+  
+  const soloReligiosa = cer.includes('religiosa') && !cer.includes('civil');
+  const soloCivil = cer.includes('civil') && !cer.includes('religiosa');
+  const ambas = cer.includes('religiosa') && cer.includes('civil');
+
+  let provs = [];
+
+  if (soloReligiosa) {
+    if (donde === 'iglesia') {
+      provs = ['Iglesia','Auto novios','Decoración iglesia','Invitaciones'];
+    } else {
+      provs = ['Pérgola / altar','Sacerdote','Auto novios','Invitaciones'];
+    }
+  } else if (soloCivil) {
+    if (!apGestiona) return [];
+    if (donde === 'iglesia') { // municipalidad
+      provs = ['Municipalidad','Auto novios','Invitaciones'];
+    } else {
+      provs = ['Pago municipal','Pérgola / altar','Auto novios','Invitaciones'];
+    }
+  } else if (ambas) {
+    if (!apGestiona) {
+      // Solo religiosa
+      if (donde === 'iglesia') {
+        provs = ['Iglesia','Auto novios','Decoración iglesia','Invitaciones'];
+      } else {
+        provs = ['Pérgola / altar','Sacerdote','Auto novios','Invitaciones'];
+      }
+    } else if (mismoDia) {
+      // Ambas mismo día
+      if (donde === 'local') {
+        // Ambas en local
+        provs = ['Pérgola / altar','Sacerdote','Pago municipal','Auto novios','Invitaciones'];
+      } else {
+        // Religiosa en iglesia, civil en iglesia o recepción
+        provs = ['Iglesia','Decoración iglesia','Pago municipal','Auto novios','Invitaciones'];
+      }
+    } else {
+      // Días distintos
+      if (donde === 'iglesia') {
+        provs = ['Municipalidad','Auto novios (día civil)','Iglesia','Decoración iglesia','Auto novios (día religioso)','Invitaciones'];
+      } else {
+        provs = ['Municipalidad','Auto novios (día civil)','Pérgola / altar','Sacerdote','Auto novios (día religioso)','Invitaciones'];
+      }
+    }
+  }
+  return provs;
+}
+
+/* TAREAS BASE con tiempo relativo en días desde la boda (negativo = antes) */
+const TAREAS = [
+  /* PLANIFICACIÓN AP */
+  {id:'pl1',prov:'Planificación AP',fase:'busqueda',   n:'Reunión inicial — diagnóstico y visión de la boda',              quien:['wp'],     diasRef:-365},
+  {id:'pl2',prov:'Planificación AP',fase:'busqueda',   n:'Cita de estilo y concepto visual',                               quien:['wp'],     diasRef:-350},
+  {id:'pl3',prov:'Planificación AP',fase:'busqueda',   n:'Cronograma de planificación completo',                           quien:['wp','wa'],diasRef:-340},
+  {id:'pl4',prov:'Planificación AP',fase:'busqueda',   n:'Distribución del presupuesto por categorías',                    quien:['wp'],     diasRef:-335},
+  {id:'pl5',prov:'Planificación AP',fase:'busqueda',   n:'Tramitación APDAYC e UNIMPRO',                                   quien:['wa'],     diasRef:-90},
+  {id:'pl6',prov:'Planificación AP',fase:'coordinacion',n:'Creación del timing de la boda',                               quien:['wp'],     diasRef:-8},
+  {id:'pl7',prov:'Planificación AP',fase:'coordinacion',n:'Grupos WhatsApp de coordinación (familia, cortejo, testigos)', quien:['wa'],     diasRef:-7},
+  {id:'pl8',prov:'Planificación AP',fase:'coordinacion',n:'Cronograma del día a todos los proveedores',                   quien:['wa'],     diasRef:-5},
+  {id:'pl9',prov:'Planificación AP',fase:'coordinacion',n:'Solicitar kit de baño y táppers a los novios',                 quien:['wa'],     diasRef:-14,
+   detalle:'Kit de baño: desodorante H, desodorante M, toallas higiénicas, desmaquillante, ganchos, peine, aguja+hilo, mentitas, pastillas dolor cabeza, pastillas dolor estómago, Sal de Andrews. Táppers: 10-15 para catering, 1 para torta.'},
+  {id:'pl10',prov:'Planificación AP',fase:'coordinacion',n:'Coordinación de ingresos al local durante montaje',           quien:['wa'],     diasRef:-3},
+  {id:'pl11',prov:'Planificación AP',fase:'coordinacion',n:'Ensayo de ceremonia y baile presencial',                      quien:['wp'],     diasRef:-1},
+  /* LOCAL */
+  {id:'l1',prov:'Local',fase:'busqueda',   n:'Solicitar lista de locales disponibles a MAPI',                             quien:['wa'],     diasRef:-365},
+  {id:'l2',prov:'Local',fase:'busqueda',   n:'Enviar lista de locales a los novios',                                      quien:['wa'],     diasRef:-358},
+  {id:'l3',prov:'Local',fase:'busqueda',   n:'Agendar scouting — visita a locales seleccionados',                        quien:['wa'],     diasRef:-350},
+  {id:'l4',prov:'Local',fase:'busqueda',   n:'Día de scouting con novios',                                               quien:['wa'],     diasRef:-343},
+  {id:'l5',prov:'Local',fase:'contrato',   n:'Reserva y firma de contrato con el local',                                 quien:['wa'],     diasRef:-340},
+  {id:'l6',prov:'Local',fase:'coordinacion',n:'Confirmación de distribución del local (planos, mesas, toldos)',          quien:['wp'],     diasRef:-90},
+  {id:'l7',prov:'Local',fase:'coordinacion',n:'Licencias y permisos municipales del local',                             quien:['wa'],     diasRef:-56},
+  /* CATERING */
+  {id:'c1',prov:'Catering',fase:'busqueda',   n:'Solicitar cotizaciones a caterings según presupuesto',                  quien:['wa'],     diasRef:-330},
+  {id:'c2',prov:'Catering',fase:'busqueda',   n:'Enviar cotizaciones a los novios',                                      quien:['wa'],     diasRef:-325},
+  {id:'c3',prov:'Catering',fase:'contrato',   n:'Scouting con catering elegido en el local',                            quien:['wp','wa'],diasRef:-84},
+  {id:'c4',prov:'Catering',fase:'contrato',   n:'Reunión de concepto y paleta de colores con catering',                 quien:['wp'],     diasRef:-60},
+  {id:'c5',prov:'Catering',fase:'contrato',   n:'Firmar contrato con catering',                                         quien:['wa'],     diasRef:-56},
+  {id:'c6',prov:'Catering',fase:'coordinacion',n:'Prueba de catering y presentación de mesa montada',                   quien:['wa'],     diasRef:-28},
+  {id:'c7',prov:'Catering',fase:'coordinacion',n:'Degustación y confirmación del menú final',                           quien:['wa'],     diasRef:-28},
+  {id:'c8',prov:'Catering',fase:'coordinacion',n:'Coordinación montaje del evento con catering',                        quien:['wa'],     diasRef:-7},
+  {id:'c9',prov:'Catering',fase:'coordinacion',n:'Revisión del montaje final',                                          quien:['wp'],     diasRef:-3},
+  /* FOTOGRAFÍA */
+  {id:'f1',prov:'Fotografía',fase:'busqueda',   n:'Enviar lista de fotógrafos recomendados a los novios',               quien:['wa'],     diasRef:-300},
+  {id:'f2',prov:'Fotografía',fase:'busqueda',   n:'Confirmar cuáles fotógrafos quieren conocer',                        quien:['wa'],     diasRef:-295},
+  {id:'f3',prov:'Fotografía',fase:'busqueda',   n:'Reuniones online con fotógrafos seleccionados',                      quien:['wa'],     diasRef:-288},
+  {id:'f4',prov:'Fotografía',fase:'contrato',   n:'Reserva y contrato con fotógrafo elegido',                          quien:['wa'],     diasRef:-280},
+  {id:'f5',prov:'Fotografía',fase:'coordinacion',n:'Briefing — moodboard, momentos clave, lista de fotos',             quien:['wp'],     diasRef:-90},
+  {id:'f6',prov:'Fotografía',fase:'coordinacion',n:'Sesión pre-boda',                                                   quien:['wa'],     diasRef:-60},
+  {id:'f7',prov:'Fotografía',fase:'coordinacion',n:'Confirmación logística del día — horario, locaciones, equipo',     quien:['wa'],     diasRef:-7},
+  /* VIDEO */
+  {id:'v1',prov:'Video',fase:'busqueda',   n:'Enviar lista de videógrafos recomendados a los novios',                   quien:['wa'],     diasRef:-300},
+  {id:'v2',prov:'Video',fase:'busqueda',   n:'Reuniones con videógrafos seleccionados',                                 quien:['wa'],     diasRef:-288},
+  {id:'v3',prov:'Video',fase:'contrato',   n:'Reserva y contrato con videógrafo elegido',                              quien:['wa'],     diasRef:-280},
+  {id:'v4',prov:'Video',fase:'coordinacion',n:'Briefing — referencias, estilo, momentos clave',                        quien:['wp'],     diasRef:-90},
+  {id:'v5',prov:'Video',fase:'coordinacion',n:'Confirmación logística del día',                                         quien:['wa'],     diasRef:-7},
+  /* DJ */
+  {id:'dj1',prov:'DJ',fase:'busqueda',   n:'Enviar lista de DJs recomendados a los novios',                            quien:['wa'],     diasRef:-270},
+  {id:'dj2',prov:'DJ',fase:'busqueda',   n:'Reuniones con DJs seleccionados',                                          quien:['wa'],     diasRef:-260},
+  {id:'dj3',prov:'DJ',fase:'contrato',   n:'Reserva y contrato con DJ elegido',                                        quien:['wa'],     diasRef:-252},
+  {id:'dj4',prov:'DJ',fase:'coordinacion',n:'Reunión de playlist con DJ y novios',                                     quien:['wp'],     diasRef:-28},
+  {id:'dj5',prov:'DJ',fase:'coordinacion',n:'Coordinación técnica DJ con catering — espacio, sonido, timing',         quien:['wa'],     diasRef:-21},
+  /* ORQUESTA */
+  {id:'or1',prov:'Orquesta',fase:'busqueda',   n:'Búsqueda y cotización de orquestas',                                 quien:['wa'],     diasRef:-270},
+  {id:'or2',prov:'Orquesta',fase:'contrato',   n:'Reserva y contrato con orquesta elegida',                           quien:['wa'],     diasRef:-252},
+  {id:'or3',prov:'Orquesta',fase:'coordinacion',n:'Reunión de repertorio con la orquesta',                            quien:['wp'],     diasRef:-90},
+  {id:'or4',prov:'Orquesta',fase:'coordinacion',n:'Coordinación técnica con catering — sonido, espacio',              quien:['wa'],     diasRef:-30},
+  {id:'or5',prov:'Orquesta',fase:'coordinacion',n:'Confirmación logística y soundcheck',                               quien:['wa'],     diasRef:-2},
+  /* CORO */
+  {id:'co1',prov:'Coro / Música ceremonia',fase:'busqueda',   n:'Búsqueda y cotización de coro o música para ceremonia',quien:['wa'],    diasRef:-90},
+  {id:'co2',prov:'Coro / Música ceremonia',fase:'contrato',   n:'Reserva y contrato',                                   quien:['wa'],    diasRef:-84},
+  {id:'co3',prov:'Coro / Música ceremonia',fase:'coordinacion',n:'Coordinación repertorio y timing de ceremonia',       quien:['wp'],    diasRef:-7},
+  /* IGLESIA */
+  {id:'ig1',prov:'Iglesia',fase:'busqueda',   n:'Contacto con secretaría — disponibilidad de fecha',                   quien:['wa'],     diasRef:-365},
+  {id:'ig2',prov:'Iglesia',fase:'contrato',   n:'Reserva oficial de la iglesia',                                       quien:['wa'],     diasRef:-360},
+  {id:'ig3',prov:'Iglesia',fase:'coordinacion',n:'Trámites matrimonio religioso',                                      quien:['wa'],     diasRef:-90},
+  {id:'ig4',prov:'Iglesia',fase:'coordinacion',n:'Coordinación decoración de iglesia con florista',                    quien:['wa'],     diasRef:-30},
+  {id:'ig5',prov:'Iglesia',fase:'coordinacion',n:'Ensayo de ceremonia presencial',                                     quien:['wp'],     diasRef:-1},
+  /* MUNICIPALIDAD */
+  {id:'m1',prov:'Municipalidad',fase:'busqueda',   n:'Verificar disponibilidad de turno en municipalidad',             quien:['wa'],     diasRef:-180},
+  {id:'m2',prov:'Municipalidad',fase:'contrato',   n:'Reserva de turno en municipalidad',                             quien:['wa'],     diasRef:-175},
+  {id:'m3',prov:'Municipalidad',fase:'coordinacion',n:'Seguimiento documentación civil completa',                      quien:['wa'],     diasRef:-90},
+  {id:'m4',prov:'Municipalidad',fase:'coordinacion',n:'Confirmación logística del día civil',                         quien:['wa'],     diasRef:-7},
+  /* AUTO */
+  {id:'au1',prov:'Auto novios',fase:'busqueda',   n:'Búsqueda y cotización de auto de novios',                        quien:['wa'],     diasRef:-120},
+  {id:'au2',prov:'Auto novios',fase:'contrato',   n:'Reserva y contrato del auto',                                    quien:['wa'],     diasRef:-115},
+  {id:'au3',prov:'Auto novios',fase:'coordinacion',n:'Confirmación logística — horario, ruta, punto de recogida',     quien:['wa'],     diasRef:-7},
+  /* MAQUILLAJE */
+  {id:'mq1',prov:'Maquillaje y peinado',fase:'busqueda',   n:'Enviar lista de maquilladores recomendados',            quien:['wa'],     diasRef:-180},
+  {id:'mq2',prov:'Maquillaje y peinado',fase:'busqueda',   n:'Reuniones con los seleccionados',                       quien:['wa'],     diasRef:-170},
+  {id:'mq3',prov:'Maquillaje y peinado',fase:'contrato',   n:'Reserva y contrato',                                    quien:['wa'],     diasRef:-165},
+  {id:'mq4',prov:'Maquillaje y peinado',fase:'coordinacion',n:'Prueba de maquillaje y peinado',                       quien:['wa'],     diasRef:-30},
+  {id:'mq5',prov:'Maquillaje y peinado',fase:'coordinacion',n:'Confirmación hora de llegada al lugar de preparación', quien:['wa'],     diasRef:-7},
+  /* VESTIDO */
+  {id:'ve1',prov:'Vestido de novia',fase:'busqueda',   n:'Acompañamiento en búsqueda del vestido',                    quien:['wp','wa'],diasRef:-240},
+  {id:'ve2',prov:'Vestido de novia',fase:'busqueda',   n:'Calzado, tiara y accesorios — recordatorio',                quien:['wa'],     diasRef:-180},
+  {id:'ve3',prov:'Vestido de novia',fase:'coordinacion',n:'Primera prueba del vestido — recordatorio',                quien:['wa'],     diasRef:-90},
+  {id:'ve4',prov:'Vestido de novia',fase:'coordinacion',n:'Segunda prueba del vestido — recordatorio',                quien:['wa'],     diasRef:-42},
+  {id:'ve5',prov:'Vestido de novia',fase:'coordinacion',n:'Prueba final del vestido — recordatorio',                  quien:['wa'],     diasRef:-14},
+  {id:'ve6',prov:'Vestido de novia',fase:'coordinacion',n:'Coordinar recojo del vestido al lugar de preparación',     quien:['wa'],     diasRef:-3},
+  /* TRAJE */
+  {id:'tr1',prov:'Traje de novio',fase:'busqueda',   n:'Asesoría en elección del traje',                             quien:['wp'],     diasRef:-120},
+  {id:'tr2',prov:'Traje de novio',fase:'coordinacion',n:'Accesorios novio — recordatorio',                           quien:['wa'],     diasRef:-120},
+  {id:'tr3',prov:'Traje de novio',fase:'coordinacion',n:'Prueba del traje — recordatorio',                           quien:['wa'],     diasRef:-30},
+  {id:'tr4',prov:'Traje de novio',fase:'coordinacion',n:'Confirmar recojo del traje',                                quien:['wa'],     diasRef:-3},
+  /* ALIANZAS */
+  {id:'al1',prov:'Alianzas',fase:'busqueda',   n:'Recordatorio elección y compra de alianzas',                       quien:['wa'],     diasRef:-210},
+  {id:'al2',prov:'Alianzas',fase:'coordinacion',n:'Retiro y verificación de alianzas',                               quien:['wa'],     diasRef:-30},
+  {id:'al3',prov:'Alianzas',fase:'coordinacion',n:'Confirmar quién lleva las alianzas el día de la boda',           quien:['wa'],     diasRef:-7},
+  /* TORTA */
+  {id:'to1',prov:'Torta',fase:'busqueda',   n:'Enviar lista de reposteros recomendados',                            quien:['wa'],     diasRef:-150},
+  {id:'to2',prov:'Torta',fase:'busqueda',   n:'Degustación con los seleccionados',                                  quien:['wa'],     diasRef:-140},
+  {id:'to3',prov:'Torta',fase:'contrato',   n:'Contrato y reserva con el repostero elegido',                       quien:['wa'],     diasRef:-135},
+  {id:'to4',prov:'Torta',fase:'coordinacion',n:'Confirmación del diseño final de la torta',                        quien:['wa'],     diasRef:-30},
+  {id:'to5',prov:'Torta',fase:'coordinacion',n:'Confirmación de entrega al local — hora y contacto',              quien:['wa'],     diasRef:-7},
+  /* HORA LOCA */
+  {id:'hl1',prov:'Hora loca',fase:'busqueda',   n:'Búsqueda y cotización de hora loca',                            quien:['wa'],     diasRef:-150},
+  {id:'hl2',prov:'Hora loca',fase:'contrato',   n:'Reserva y contrato',                                           quien:['wa'],     diasRef:-140},
+  {id:'hl3',prov:'Hora loca',fase:'coordinacion',n:'Coordinación temática, vestuario y timing',                   quien:['wp'],     diasRef:-30},
+  {id:'hl4',prov:'Hora loca',fase:'coordinacion',n:'Confirmación ingreso al local y coordinación con DJ',         quien:['wa'],     diasRef:-7},
+  /* BOUQUET */
+  {id:'bq1',prov:'Bouquet y flores',fase:'busqueda',   n:'Búsqueda y cotización de florista',                     quien:['wa'],     diasRef:-90},
+  {id:'bq2',prov:'Bouquet y flores',fase:'contrato',   n:'Contrato y reserva con florista elegida',               quien:['wa'],     diasRef:-84},
+  {id:'bq3',prov:'Bouquet y flores',fase:'coordinacion',n:'Definición de diseño — flores, colores, estructura',   quien:['wp'],     diasRef:-60},
+  {id:'bq4',prov:'Bouquet y flores',fase:'coordinacion',n:'Confirmación entrega de bouquet al lugar de preparación',quien:['wa'],   diasRef:-3},
+  /* BAILE */
+  {id:'ba1',prov:'Clases de baile',fase:'busqueda',   n:'Enviar lista de profesores de vals recomendados',        quien:['wa'],     diasRef:-120},
+  {id:'ba2',prov:'Clases de baile',fase:'contrato',   n:'Confirmar inicio de clases',                            quien:['wa'],     diasRef:-60},
+  {id:'ba3',prov:'Clases de baile',fase:'coordinacion',n:'Ensayo final de vals con Alex',                        quien:['wp'],     diasRef:-1},
+  /* TRASLADO */
+  {id:'tl1',prov:'Traslado invitados',fase:'busqueda',   n:'Cotización de empresa de buses',                     quien:['wa'],     diasRef:-90},
+  {id:'tl2',prov:'Traslado invitados',fase:'contrato',   n:'Reserva y contrato de buses',                       quien:['wa'],     diasRef:-84},
+  {id:'tl3',prov:'Traslado invitados',fase:'coordinacion',n:'Itinerario — puntos de recogida y horarios',       quien:['wa'],     diasRef:-30},
+  {id:'tl4',prov:'Traslado invitados',fase:'coordinacion',n:'Confirmación final de itinerario y contacto',      quien:['wa'],     diasRef:-7},
+  /* RECUERDOS */
+  {id:'rc1',prov:'Recuerdos',fase:'busqueda',   n:'Búsqueda de proveedor de recuerdos',                        quien:['wa'],     diasRef:-120},
+  {id:'rc2',prov:'Recuerdos',fase:'contrato',   n:'Diseño, encargo y pago de recuerdos',                      quien:['wa'],     diasRef:-90},
+  {id:'rc3',prov:'Recuerdos',fase:'coordinacion',n:'Recepción y verificación de recuerdos',                    quien:['wa'],     diasRef:-30},
+  {id:'rc4',prov:'Recuerdos',fase:'coordinacion',n:'Confirmar entrega y distribución en el local',            quien:['wa'],     diasRef:-7},
+  /* NOCHE DE BODAS */
+  {id:'nb1',prov:'Noche de bodas',fase:'busqueda',   n:'Búsqueda y cotización de hotel para noche de bodas',  quien:['wa'],     diasRef:-90},
+  {id:'nb2',prov:'Noche de bodas',fase:'contrato',   n:'Reserva del hotel',                                   quien:['wa'],     diasRef:-84},
+  {id:'nb3',prov:'Noche de bodas',fase:'coordinacion',n:'Check-in, detalles especiales y traslado post-boda', quien:['wa'],     diasRef:-7},
+  /* INVITACIONES */
+  {id:'in1',prov:'Invitaciones',fase:'busqueda',   n:'Búsqueda de diseñador de invitaciones',                 quien:['wa'],     diasRef:-180},
+  {id:'in2',prov:'Invitaciones',fase:'contrato',   n:'Briefing de diseño y aprobación con novios',           quien:['wp'],     diasRef:-150},
+  {id:'in3',prov:'Invitaciones',fase:'contrato',   n:'Encargo e impresión de invitaciones',                  quien:['wa'],     diasRef:-120},
+  {id:'in4',prov:'Invitaciones',fase:'coordinacion',n:'Recepción y verificación de invitaciones',            quien:['wa'],     diasRef:-90},
+  {id:'in5',prov:'Invitaciones',fase:'coordinacion',n:'Envío de invitaciones a los invitados',               quien:['wa'],     diasRef:-42},
+  /* LISTA REGALOS */
+  {id:'rg1',prov:'Lista de regalos',fase:'busqueda',   n:'Asesoría para armar la lista de regalos',          quien:['wa'],     diasRef:-210},
+  {id:'rg2',prov:'Lista de regalos',fase:'coordinacion',n:'Comunicar lista de regalos en invitaciones',      quien:['wa'],     diasRef:-42},
+];
+
+const DOCS_BASE = [
+  {id:'d1',n:'Ficha de diagnóstico (PDF)'},
+  {id:'d2',n:'Calculadora de presupuesto (PDF)'},
+  {id:'d3',n:'Cita de estilo y concepto (PDF)'},
+  {id:'d4',n:'Bocetos de estilo (imágenes AI)'},
+  {id:'d5',n:'Cronograma de actividades'},
+  {id:'d6',n:'Timing del día (PDF)'},
+  {id:'d7',n:'Contrato firmado'},
+  {id:'d8',n:'Propuesta de servicios (PDF)'},
+];
+
+const KIT_BANO = [
+  'Desodorante hombre','Desodorante mujer','Toallas higiénicas',
+  'Desmaquillante','Ganchos para el pelo','Peine',
+  'Aguja e hilo','Mentitas','Pastillas dolor de cabeza',
+  'Pastillas dolor de estómago','Sal de Andrews'
+];
+
+const TAPPERS_BASE = [
+  {n:'Táppers para sobrantes de catering',cant:'10-15'},
+  {n:'Tápper para torta',cant:'1'},
+];
+
+const MOVIL_OPCIONES = [
+  {label:'Sin movilidad adicional', val:0},
+  {label:'Chorrillos / Villa / La Punta / Callao — S/ 100', val:100},
+  {label:'Mamacona / Pachacámac / Lurín / Cieneguilla — S/ 200', val:200},
+  {label:'Chaclacayo / Chosica / Balnearios — S/ 300', val:300},
+  {label:'Otro monto', val:-1},
+];
+
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let parejas = JSON.parse(localStorage.getItem('ap_crm3')||'[]');
+let proveedoresDB = JSON.parse(localStorage.getItem('ap_provs3')||'[]');
+let activaId = null;
+let activeEtapa = 'lead';
+let activeTab = 'datos';
+let gcalOn = false;
+let showProvModulo = false;
+let vendedor = localStorage.getItem('ap_vendedor3') || VENDEDOR_DEFAULT;
+let busqueda = '';
+
+function save(){ localStorage.setItem('ap_crm3', JSON.stringify(parejas)); }
+function saveProvs(){ localStorage.setItem('ap_provs3', JSON.stringify(proveedoresDB)); }
+function getP(){ return parejas.find(p=>p.id===activaId); }
+function waName(p){ return WA[p?.wa_asignada]||p?.wa_asignada||'WA'; }
+function fmt(n){ return 'S/ '+parseFloat(n||0).toLocaleString('es-PE',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+function fmtDate(d){ if(!d) return '—'; try{ const dt=new Date(d+'T12:00:00'); return dt.toLocaleDateString('es-PE',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){return d;} }
+function pad2(n){ return String(n).padStart(2,'0'); }
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+function renderSB(){
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  parejas.forEach(p=>{
+    if(p.etapa==='produccion'&&p.fecha_boda){
+      const fb=new Date(p.fecha_boda+'T12:00:00');
+      p._ejec_sug = fb < hoy;
+    } else { p._ejec_sug = false; }
+  });
+
+  document.getElementById('sb-nav').innerHTML = ETAPAS.map(e=>{
+    const cnt = parejas.filter(p=>p.etapa===e.id).length;
+    return `<div class="stage-item ${activeEtapa===e.id&&!showProvModulo?'act':''}" onclick="selEtapa('${e.id}')">
+      <span class="stage-name">${e.label}</span>
+      <span class="stage-cnt">${cnt}</span>
+    </div>`;
+  }).join('');
+
+  const filt = busqueda
+    ? parejas.filter(p=>{
+        const q=busqueda.toLowerCase();
+        return (p.novia||'').toLowerCase().includes(q)||(p.novio||'').toLowerCase().includes(q)||(p.cel_novia||'').includes(q)||(p.cel_novio||'').includes(q);
+      })
+    : parejas.filter(p=>p.etapa===activeEtapa);
+
+  const list = document.getElementById('sb-list');
+  if(!filt.length){
+    list.innerHTML='<div style="padding:12px;font-size:12px;color:var(--text-muted);text-align:center">'+(busqueda?'Sin resultados':'Sin parejas en esta etapa')+'</div>';
+    return;
+  }
+  list.innerHTML = filt.map(p=>{
+    const fb=p.fecha_boda?fmtDate(p.fecha_boda):'Fecha por definir';
+    const ejec=p._ejec_sug?'<span style="color:var(--warning);font-size:10px"> ⚡</span>':'';
+    const etInfo=ETAPAS.find(e=>e.id===p.etapa);
+    const etBadge=busqueda?`<div class="cp-wa" style="color:var(--text-muted)">${etInfo?.label||''}</div>`:'';
+    return `<div class="cp-item ${activaId===p.id?'act':''}" onclick="selPareja('${p.id}')">
+      <div class="cp-name">${p.novia||'—'} & ${p.novio||'—'}${ejec}</div>
+      <div class="cp-meta">${fb} · ${p.invitados||'?'} inv.</div>
+      ${p.wa_asignada?`<div class="cp-wa">WA: ${waName(p)}</div>`:''}
+      ${etBadge}
+    </div>`;
+  }).join('');
+}
+
+function selEtapa(e){ activeEtapa=e; showProvModulo=false; activaId=null; busqueda=''; document.getElementById('sb-search-input').value=''; renderSB(); renderMain(); }
+function selPareja(id){ activaId=id; showProvModulo=false; renderSB(); renderMain(); }
+
+/* ============================================================
+   MAIN ROUTER
+   ============================================================ */
+function renderMain(){
+  const main = document.getElementById('main');
+  if(showProvModulo){ renderProvModulo(); return; }
+  const p = getP();
+  if(!p){
+    main.innerHTML='<div class="empty-state"><div class="empty-logo">AP | Planner Coach</div><div>Selecciona una pareja o crea una nueva</div></div>';
+    document.getElementById('hdr-pair').textContent='Selecciona una pareja';
+    return;
+  }
+  document.getElementById('hdr-pair').innerHTML=`<strong>${p.novia||'—'} & ${p.novio||'—'}</strong>`;
+  const ei = ETAPAS.findIndex(e=>e.id===p.etapa);
+  const hasProd = p.etapa==='produccion'||p.etapa==='ejecutado';
+  const isSimple = PAQUETES_SIMPLES.includes(p.paquete);
+  const tabs=[
+    {id:'datos',   label:'Datos'},
+    ...(ei>=1?[{id:'cita',    label:'Cita diagnóstico'}]:[]),
+    ...(ei>=2?[{id:'neg',     label:'Negociación'}]:[]),
+    ...(ei>=3?[{id:'contrato',label:'Contrato'}]:[]),
+    ...(hasProd&&!isSimple?[
+      {id:'presup', label:'Presupuesto'},
+      {id:'provs',  label:'Proveedores'},
+      {id:'gestion',label:'Gestión'},
+      {id:'docs',   label:'Documentación'},
+      {id:'fotos',  label:'Fotos'},
+    ]:[]),
+  ];
+  if(!tabs.find(t=>t.id===activeTab)) activeTab='datos';
+  const etInfo = ETAPAS.find(e=>e.id===p.etapa);
+
+  main.innerHTML=`
+  <div>
+    <div class="fhdr">
+      <div class="fname">
+        <h2>${p.novia||'Novia'} & ${p.novio||'Novio'}</h2>
+        <div class="fsub">${p.tipo_evento||'Boda'} · ${p.invitados||'?'} inv. · ${fmtDate(p.fecha_boda)}</div>
+        <div class="fbadges">
+          <span class="badge ${etInfo?.color||''}">${etInfo?.label||''}</span>
+          ${p.paquete?`<span class="badge b-paquete">${p.paquete}</span>`:''}
+          ${p.wa_asignada?`<span class="badge b-wa">WA: ${waName(p)}</span>`:''}
+          ${p.etapa==='perdido'&&p.perdido_en?`<span class="perdido-en">Perdido en: ${p.perdido_en}</span>`:''}
+        </div>
+      </div>
+      <div class="fcontrols">
+        <select class="etapa-sel" onchange="cambiarEtapa(this.value)">
+          ${ETAPAS.map(e=>`<option value="${e.id}" ${p.etapa===e.id?'selected':''}>${e.label}</option>`).join('')}
+        </select>
+        <button class="btn-save" onclick="saveP(this)">Guardar</button>
+        <button class="btn-del" onclick="confirmarEliminar()">Eliminar</button>
+      </div>
+    </div>
+    ${p._ejec_sug?`<div class="ejec-alert">⚡ La fecha de boda ya pasó — ¿marcar como ejecutada? <button class="btn-p" style="margin-left:auto;font-size:12px;padding:4px 11px" onclick="cambiarEtapa('ejecutado')">Marcar ejecutada</button></div>`:''}
+    <div class="tabs">${tabs.map(t=>`<div class="tab ${activeTab===t.id?'act':''}" onclick="setTab('${t.id}')">${t.label}</div>`).join('')}</div>
+    <div id="tab-panels">
+      ${renderTabDatos(p)}
+      ${ei>=1?renderTabCita(p):''}
+      ${ei>=2?renderTabNeg(p):''}
+      ${ei>=3?renderTabContrato(p):''}
+      ${hasProd&&!isSimple?renderTabPresup(p):''}
+      ${hasProd&&!isSimple?renderTabProvs(p):''}
+      ${hasProd&&!isSimple?renderTabGestion(p):''}
+      ${hasProd&&!isSimple?renderTabDocs(p):''}
+      ${hasProd&&!isSimple?renderTabFotos(p):''}
+    </div>
+  </div>`;
+}
+
+function setTab(t){ activeTab=t; renderMain(); }
+function saveP(btn){ save(); btn.textContent='✓'; setTimeout(()=>btn.textContent='Guardar',1400); }
+
+/* ============================================================
+   TAB DATOS
+   ============================================================ */
+function renderTabDatos(p){
+  const cer = Array.isArray(p.tipo_ceremonia)?p.tipo_ceremonia:[];
+  const contactos = p.contactos_lead||[];
+  return `<div class="tc ${activeTab==='datos'?'act':''}" data-tab="datos">
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Novia</h3></div>
+    <div class="sec-body"><div class="fg">
+      <div class="field"><label>Nombre completo</label><input value="${p.novia||''}" onchange="uf('novia',this.value)"></div>
+      <div class="field"><label>DNI / Pasaporte</label><input value="${p.dni_novia||''}" onchange="uf('dni_novia',this.value)"></div>
+      <div class="field"><label>Celular</label><input value="${p.cel_novia||''}" onchange="uf('cel_novia',this.value)" placeholder="+51 9XX XXX XXX"></div>
+      <div class="field"><label>Correo electrónico</label><input type="email" value="${p.email_novia||''}" onchange="uf('email_novia',this.value)"></div>
+      <div class="field" style="grid-column:1/-1"><label>Domicilio</label><input value="${p.dom_novia||''}" onchange="uf('dom_novia',this.value)"></div>
+    </div></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Novio</h3></div>
+    <div class="sec-body"><div class="fg">
+      <div class="field"><label>Nombre completo</label><input value="${p.novio||''}" onchange="uf('novio',this.value)"></div>
+      <div class="field"><label>DNI / Pasaporte</label><input value="${p.dni_novio||''}" onchange="uf('dni_novio',this.value)"></div>
+      <div class="field"><label>Celular</label><input value="${p.cel_novio||''}" onchange="uf('cel_novio',this.value)" placeholder="+51 9XX XXX XXX"></div>
+      <div class="field"><label>Correo electrónico</label><input type="email" value="${p.email_novio||''}" onchange="uf('email_novio',this.value)"></div>
+      <div class="field" style="grid-column:1/-1"><label>Domicilio</label><input value="${p.dom_novio||''}" onchange="uf('dom_novio',this.value)"></div>
+    </div></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>El evento</h3></div>
+    <div class="sec-body"><div class="fg g3">
+      <div class="field"><label>Fecha tentativa</label><input type="date" value="${p.fecha_boda||''}" onchange="uf('fecha_boda',this.value)"></div>
+      <div class="field"><label>Tipo de evento</label><select onchange="uf('tipo_evento',this.value)">
+        <option value="boda" ${(p.tipo_evento||'boda')==='boda'?'selected':''}>Boda</option>
+        <option value="quinceanero" ${p.tipo_evento==='quinceanero'?'selected':''}>Quinceañero</option>
+        <option value="otro" ${p.tipo_evento==='otro'?'selected':''}>Otro</option>
+      </select></div>
+      <div class="field"><label>Tipo de ceremonia</label>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-top:5px">
+          ${['religiosa','civil','simbolica'].map(c=>`
+          <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--text);font-weight:400">
+            <input type="checkbox" style="accent-color:var(--gold)" ${cer.includes(c)?'checked':''} onchange="toggleCer('${c}',this.checked)">
+            ${c.charAt(0).toUpperCase()+c.slice(1)}
+          </label>`).join('')}
+        </div>
+      </div>
+      <div class="field"><label>Invitados aprox.</label><input type="number" value="${p.invitados||''}" onchange="uf('invitados',this.value)"></div>
+      <div class="field"><label>Horario del evento</label><input value="${p.horario||''}" onchange="uf('horario',this.value)" placeholder="7:00 pm"></div>
+      <div class="field"><label>Presupuesto aprox. (S/)</label><input type="number" value="${p.presupuesto||''}" onchange="uf('presupuesto',this.value)"></div>
+      <div class="field" style="grid-column:1/-1"><label>Local — Nombre</label><input value="${p.local_nombre||''}" onchange="uf('local_nombre',this.value)" placeholder="Por definir"></div>
+      <div class="field"><label>Distrito</label><input value="${p.local_distrito||''}" onchange="uf('local_distrito',this.value)"></div>
+    </div></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Origen y asignación</h3></div>
+    <div class="sec-body"><div class="fg">
+      <div class="field"><label>Vendedor/a</label><input value="${p.vendedor||vendedor}" onchange="uf('vendedor',this.value)"></div>
+      <div class="field"><label>Origen / CTA</label><select onchange="uf('origen_cta',this.value)">
+        <option value="">Sin especificar</option>
+        ${['BODA','CATERING','QUIERO','NECESITO','Referido','Instagram','Otro'].map(o=>`<option value="${o}" ${p.origen_cta===o?'selected':''}>${o}</option>`).join('')}
+      </select></div>
+    </div></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Registro de contactos</h3></div>
+    <div class="sec-body">
+      ${contactos.length?contactos.slice().reverse().map(c=>`
+        <div class="contact-item">
+          <div class="contact-hdr">
+            <span class="contact-date">${fmtDate(c.fecha)}</span>
+            <span class="canal-badge ${c.canal==='whatsapp'?'canal-wa':'canal-call'}">${c.canal==='whatsapp'?'WhatsApp':'Llamada'}</span>
+          </div>
+          <div class="contact-nota">${c.nota||'—'}</div>
+        </div>`).join(''):'<div style="color:var(--text-muted);font-size:13px;margin-bottom:8px">Sin contactos registrados aún.</div>'}
+      <button class="btn-add" onclick="openModalContacto()">+ Registrar contacto</button>
+    </div>
+  </div>
+  ${p.etapa==='lead'?`
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Agendar cita de diagnóstico</h3></div>
+    <div class="sec-body">
+      ${p.cita_fecha?`<div class="cita-card"><h4>Cita agendada</h4>
+        <div style="font-size:13px;color:var(--text-sec)">${fmtDate(p.cita_fecha)} ${p.cita_hora?'· '+p.cita_hora:''} · ${p.cita_modalidad||'Presencial'} · <strong>${p.cita_pagada?'Pagada — S/ 150':'Gratuita'}</strong></div>
+      </div>`:`<div class="fg" style="margin-bottom:10px">
+        <div class="field"><label>Fecha</label><input type="date" id="cita-f"></div>
+        <div class="field"><label>Hora</label><input type="time" id="cita-h"></div>
+        <div class="field"><label>Modalidad</label><select id="cita-m">
+          <option value="Presencial">Presencial</option>
+          <option value="Virtual">Virtual (Zoom/Meet)</option>
+        </select></div>
+        <div class="field"><label>Tipo de cita</label><select id="cita-tipo">
+          <option value="gratuita">Gratuita</option>
+          <option value="pagada">Pagada — S/ 150</option>
+        </select></div>
+        <div class="field" style="grid-column:1/-1"><label>Notas para Alex</label><input id="cita-n" placeholder="Algo importante antes de la cita..."></div>
+      </div>
+      <button class="btn-p" onclick="agendarCita()">📅 Agendar en Google Calendar</button>`}
+    </div>
+  </div>`:''}
+  <div class="act-bar">
+    <button class="btn-danger" onclick="marcarPerdido()">Marcar como perdido</button>
+  </div>
+  </div>`;
+}
+
+/* ============================================================
+   TAB CITA
+   ============================================================ */
+function renderTabCita(p){
+  return `<div class="tc ${activeTab==='cita'?'act':''}" data-tab="cita">
+  ${p.cita_fecha?`<div class="cita-card"><h4>Cita de diagnóstico</h4>
+    <div style="font-size:13px;color:var(--text-sec)">${fmtDate(p.cita_fecha)} ${p.cita_hora?'· '+p.cita_hora:''} · ${p.cita_modalidad||'Presencial'} · <strong>${p.cita_pagada?'Pagada — S/ 150':'Gratuita'}</strong></div>
+  </div>`:''}
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Historia de la pareja</h3></div>
+    <div class="sec-body"><div class="fg g1">
+      <div class="field"><label>Cómo se conocieron, cuánto llevan, pedida, hijos, datos relevantes</label>
+        <textarea rows="5" onchange="uf('historia',this.value)" placeholder="Todo lo que cuenten en la reunión...">${p.historia||''}</textarea>
+      </div>
+    </div><div class="fg" style="margin-top:10px">
+      <div class="field"><label>Profesión novia</label><input value="${p.prof_novia||''}" onchange="uf('prof_novia',this.value)"></div>
+      <div class="field"><label>Profesión novio</label><input value="${p.prof_novio||''}" onchange="uf('prof_novio',this.value)"></div>
+    </div></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Visión de la boda</h3></div>
+    <div class="sec-body"><div class="fg g1">
+      <div class="field"><label>Qué imaginan</label><textarea rows="3" onchange="uf('vision_boda',this.value)" placeholder="Estilo, ambiente, sensaciones...">${p.vision_boda||''}</textarea></div>
+      <div class="field"><label>Qué les preocupa</label><textarea rows="2" onchange="uf('preocupaciones',this.value)" placeholder="Miedos, cosas que no quieren...">${p.preocupaciones||''}</textarea></div>
+      <div class="field"><label>Qué es innegociable</label><textarea rows="2" onchange="uf('innegociable',this.value)" placeholder="Lo que sí o sí tiene que estar...">${p.innegociable||''}</textarea></div>
+    </div></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Presupuesto confirmado en cita</h3></div>
+    <div class="sec-body"><div class="fg">
+      <div class="field"><label>Presupuesto real confirmado (S/)</label><input type="number" value="${p.presupuesto_confirmado||p.presupuesto||''}" onchange="uf('presupuesto_confirmado',this.value)"></div>
+      <div class="field"><label>Flexibilidad</label><select onchange="uf('flex_presupuesto',this.value)">
+        <option value="" ${!p.flex_presupuesto?'selected':''}>Sin especificar</option>
+        <option value="fijo" ${p.flex_presupuesto==='fijo'?'selected':''}>Tope fijo — sin margen</option>
+        <option value="algo" ${p.flex_presupuesto==='algo'?'selected':''}>Puede ajustarse algo</option>
+        <option value="flexible" ${p.flex_presupuesto==='flexible'?'selected':''}>Flexible si vale la pena</option>
+      </select></div>
+      <div class="field" style="grid-column:1/-1"><label>Observaciones del diagnóstico</label>
+        <textarea rows="3" onchange="uf('obs_diagnostico',this.value)" placeholder="Situación general, señales de alerta...">${p.obs_diagnostico||''}</textarea>
+      </div>
+    </div></div>
+  </div>
+  <div class="act-bar">
+    <button class="btn-p" onclick="cambiarEtapa('negociacion')">Pasar a negociación →</button>
+    <button class="btn-danger" onclick="marcarPerdido()">Marcar como perdido</button>
+  </div>
+  </div>`;
+}
+
+/* ============================================================
+   TAB NEGOCIACIÓN
+   ============================================================ */
+function renderTabNeg(p){
+  const segs=p.seguimientos||[];
+  const eColors={contactado:'var(--info-bg)',interesado:'var(--success-bg)',dudando:'var(--warning-bg)',sin_respuesta:'var(--cream-dark)',perdido:'var(--danger-bg)'};
+  const eText={contactado:'Contactado',interesado:'Interesado',dudando:'Dudando',sin_respuesta:'Sin respuesta',perdido:'Perdido'};
+  return `<div class="tc ${activeTab==='neg'?'act':''}" data-tab="neg">
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Registro de seguimiento</h3></div>
+    <div class="sec-body">
+      ${segs.length?segs.slice().reverse().map(s=>`
+        <div class="seg-item">
+          <div class="seg-date">${fmtDate(s.fecha)}</div>
+          <div class="seg-nota">${s.nota}</div>
+          <span class="seg-tag" style="background:${eColors[s.estado]||'var(--cream-dark)'};color:var(--text-sec)">${eText[s.estado]||s.estado}</span>
+        </div>`).join(''):'<div style="color:var(--text-muted);font-size:13px">Sin registros aún.</div>'}
+      <button class="btn-add" onclick="openModalSeg()">+ Registrar seguimiento</button>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Próximo contacto</h3></div>
+    <div class="sec-body"><div class="fg">
+      <div class="field"><label>Fecha</label><input type="date" value="${p.prox_contacto_fecha||''}" onchange="uf('prox_contacto_fecha',this.value)"></div>
+      <div class="field"><label>Hora</label><input type="time" value="${p.prox_contacto_hora||''}" onchange="uf('prox_contacto_hora',this.value)"></div>
+      ${p.prox_contacto_fecha?`<div style="grid-column:1/-1"><button class="btn-s" style="font-size:12px" onclick="crearRecordatorioContacto()">📅 Recordatorio en Calendar</button></div>`:''}
+    </div></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Propuesta</h3></div>
+    <div class="sec-body"><div class="fg">
+      <div class="field"><label>Paquete ofrecido</label><select onchange="uf('paquete_ofrecido',this.value)">
+        <option value="">Sin definir</option>
+        ${PAQUETES.map(pk=>`<option value="${pk}" ${p.paquete_ofrecido===pk?'selected':''}>${pk}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Precio ofrecido (S/)</label><input type="number" value="${p.precio_ofrecido||''}" onchange="uf('precio_ofrecido',this.value)"></div>
+      <div class="field" style="grid-column:1/-1"><label>Objeciones / puntos de negociación</label>
+        <textarea rows="3" onchange="uf('objeciones',this.value)" placeholder="Qué les frena, qué comparan...">${p.objeciones||''}</textarea>
+      </div>
+    </div></div>
+  </div>
+  <div class="act-bar">
+    <button class="btn-p" onclick="cambiarEtapa('activo')">Cerrar — pasar a cliente activo →</button>
+    <button class="btn-danger" onclick="marcarPerdido()">Marcar como perdido</button>
+  </div>
+  </div>`;
+}
+
+
+/* ============================================================
+   TAB CONTRATO
+   ============================================================ */
+function renderTabContrato(p){
+  const precio = parseFloat(p.precio_final||0);
+  const igv = p.con_igv ? precio*0.18 : 0;
+  const descCita = p.cita_pagada ? 150 : 0;
+  const movil = parseFloat(p.movilidad_monto||0);
+  const total = precio + igv + movil - descCita;
+  const pct = parseFloat(p.pct_adelanto||50)/100;
+  const adelanto = total*pct;
+  const saldo = total - adelanto;
+
+  const cer = Array.isArray(p.tipo_ceremonia)?p.tipo_ceremonia:[];
+  const tieneAmbas = cer.includes('religiosa')&&cer.includes('civil');
+
+  return `<div class="tc ${activeTab==='contrato'?'act':''}" data-tab="contrato">
+  <!-- Ceremonia cascada -->
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Configuración de ceremonia</h3></div>
+    <div class="sec-body"><div class="fg">
+      <div class="field"><label>¿Dónde se realiza?</label><select onchange="uf('cer_donde',this.value);renderMain()">
+        <option value="iglesia" ${(p.cer_donde||'iglesia')==='iglesia'?'selected':''}>Iglesia / templo externo</option>
+        <option value="local" ${p.cer_donde==='local'?'selected':''}>Mismo local de recepción (pérgola)</option>
+      </select></div>
+      ${tieneAmbas?`
+      <div class="field"><label>¿AP gestiona ambas ceremonias?</label><select onchange="uf('cer_ap_gestiona',this.value==='si');renderMain()">
+        <option value="si" ${p.cer_ap_gestiona!==false?'selected':''}>Sí, gestionamos las dos</option>
+        <option value="no" ${p.cer_ap_gestiona===false?'selected':''}>No, solo la religiosa</option>
+      </select></div>
+      ${p.cer_ap_gestiona!==false?`
+      <div class="field"><label>¿Mismo día o días distintos?</label><select onchange="uf('cer_mismo_dia',this.value==='si');renderMain()">
+        <option value="si" ${p.cer_mismo_dia!==false?'selected':''}>Mismo día</option>
+        <option value="no" ${p.cer_mismo_dia===false?'selected':''}>Días distintos</option>
+      </select></div>
+      ${p.cer_mismo_dia!==false&&p.cer_donde==='iglesia'?`
+      <div class="field"><label>¿Dónde se realiza el civil?</label><select onchange="uf('cer_civil_donde',this.value);renderMain()">
+        <option value="iglesia" ${(p.cer_civil_donde||'iglesia')==='iglesia'?'selected':''}>En los salones de la iglesia</option>
+        <option value="recepcion" ${p.cer_civil_donde==='recepcion'?'selected':''}>En el local de recepción</option>
+      </select></div>`:''}`:''}`:''}
+    </div>
+    <div style="margin-top:10px;padding:8px 10px;background:var(--cream);border-radius:6px;font-size:12px;color:var(--text-sec)">
+      <strong>Proveedores de ceremonia:</strong> ${getProvsCeremonia(p).join(', ')||'Ninguno definido'}
+    </div>
+    </div>
+  </div>
+  <!-- Paquete y precio -->
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Paquete y precio</h3></div>
+    <div class="sec-body"><div class="fg g3">
+      <div class="field"><label>Paquete</label><select onchange="selPaquete(this.value)">
+        <option value="">Sin definir</option>
+        ${PAQUETES.map(pk=>`<option value="${pk}" ${p.paquete===pk?'selected':''}>${pk}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Precio del servicio (S/)</label><input type="number" id="precio-input" value="${p.precio_final||''}" onchange="uf('precio_final',this.value)"></div>
+      <div class="field"><label>Comprobante</label><select onchange="uf('comprobante',this.value)">
+        <option value="recibo" ${(p.comprobante||'recibo')==='recibo'?'selected':''}>Recibo por honorarios</option>
+        <option value="factura" ${p.comprobante==='factura'?'selected':''}>Factura</option>
+        <option value="boleta" ${p.comprobante==='boleta'?'selected':''}>Boleta</option>
+      </select></div>
+      <div class="field"><label>IGV</label><select onchange="uf('con_igv',this.value==='si')">
+        <option value="no" ${!p.con_igv?'selected':''}>Sin IGV</option>
+        <option value="si" ${p.con_igv?'selected':''}>Con IGV (18%)</option>
+      </select></div>
+      <div class="field"><label>Fecha firma</label><input type="date" value="${p.fecha_firma||''}" onchange="uf('fecha_firma',this.value)"></div>
+      <div class="field"><label>WA asignada</label><select onchange="updateWA(this.value)">
+        <option value="" ${!p.wa_asignada?'selected':''}>Sin asignar</option>
+        <option value="andrea" ${p.wa_asignada==='andrea'?'selected':''}>Andrea</option>
+        <option value="claudia" ${p.wa_asignada==='claudia'?'selected':''}>Claudia</option>
+      </select></div>
+    </div></div>
+  </div>
+  <!-- Movilidad -->
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Movilidad (fuera de Lima Metropolitana)</h3></div>
+    <div class="sec-body"><div class="fg">
+      <div class="field"><label>Zona</label><select onchange="selMovilidad(this.value)">
+        ${MOVIL_OPCIONES.map(o=>`<option value="${o.val}" ${parseFloat(p.movilidad_monto||0)===o.val&&o.val!==-1?'selected':''}>${o.label}</option>`).join('')}
+        <option value="-1" ${p.movilidad_custom?'selected':''}>Otro monto</option>
+      </select></div>
+      ${p.movilidad_custom?`<div class="field"><label>Monto de movilidad (S/)</label><input type="number" value="${p.movilidad_monto||''}" onchange="uf('movilidad_monto',this.value)" placeholder="0"></div>`:''}
+    </div></div>
+  </div>
+  <!-- Plan de pagos -->
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Plan de pagos</h3></div>
+    <div class="sec-body">
+      ${descCita?`<div class="descuento-row">✓ Descuento por cita pagada: <strong>-S/ 150</strong></div>`:''}
+      ${movil>0?`<div style="background:var(--info-bg);border:1px solid var(--info);border-radius:6px;padding:8px 11px;font-size:13px;color:var(--info);margin-bottom:8px">+ Movilidad: <strong>${fmt(movil)}</strong></div>`:''}
+      <div class="pago-grid">
+        <div class="pago-card">
+          <div class="pago-lbl">Adelanto</div>
+          <div class="pago-amt">${fmt(adelanto)}</div>
+          <div style="margin-top:7px"><label style="font-size:10px;color:var(--text-muted);display:block;margin-bottom:3px">% del total</label>
+            <input type="number" value="${p.pct_adelanto||50}" min="1" max="99" style="width:60px;font-size:13px;padding:4px 6px;border:1px solid var(--border);border-radius:4px" onchange="uf('pct_adelanto',this.value)"> %
+          </div>
+          <div style="margin-top:7px"><label style="font-size:10px;color:var(--text-muted);display:block;margin-bottom:3px">Fecha de pago</label>
+            <input type="date" style="font-size:12px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;width:100%" value="${p.fecha_adelanto||''}" onchange="uf('fecha_adelanto',this.value)">
+          </div>
+          <div class="pago-status" style="margin-top:5px"><span class="dot ${p.adelanto_pagado?'dot-paid':'dot-pend'}"></span>${p.adelanto_pagado?'Pagado':'Pendiente'}</div>
+          <label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;margin-top:4px"><input type="checkbox" ${p.adelanto_pagado?'checked':''} style="accent-color:var(--gold)" onchange="uf('adelanto_pagado',this.checked)"> Marcar pagado</label>
+        </div>
+        <div class="pago-card">
+          <div class="pago-lbl">Saldo (${100-(parseInt(p.pct_adelanto)||50)}%)</div>
+          <div class="pago-amt">${fmt(saldo)}</div>
+          <div style="margin-top:7px"><label style="font-size:10px;color:var(--text-muted);display:block;margin-bottom:3px">Fecha de pago</label>
+            <input type="date" style="font-size:12px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;width:100%" value="${p.fecha_saldo||''}" onchange="uf('fecha_saldo',this.value)">
+          </div>
+          ${p.fecha_saldo?`<button class="btn-s" style="font-size:11px;padding:3px 9px;margin-top:6px" onclick="crearRecordatorioSaldo()">📅 Recordatorio cobro</button>`:''}
+          <div class="pago-status" style="margin-top:5px"><span class="dot ${p.saldo_pagado?'dot-paid':'dot-pend'}"></span>${p.saldo_pagado?'Pagado':'Pendiente'}</div>
+          <label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;margin-top:4px"><input type="checkbox" ${p.saldo_pagado?'checked':''} style="accent-color:var(--gold)" onchange="uf('saldo_pagado',this.checked)"> Marcar pagado</label>
+        </div>
+      </div>
+      <div style="margin-top:10px;padding:8px 11px;background:var(--cream);border-radius:7px;font-size:13px">
+        <strong>Total: ${fmt(total)}</strong>${p.con_igv?` (incluye ${fmt(igv)} de IGV)`:''}${descCita?' · Incluye descuento de cita':''}
+      </div>
+    </div>
+  </div>
+  <!-- Proveedores -->
+  ${renderProvsContrato(p)}
+  <div class="act-bar">
+    ${PAQUETES_SIMPLES.includes(p.paquete)?
+      `<button class="btn-p" onclick="cambiarEtapa('activo')">Confirmar cliente activo →</button>`:
+      `<button class="btn-p" onclick="cambiarEtapa('produccion')">Pasar a producción →</button>`}
+    <button class="btn-danger" onclick="marcarPerdido()">Marcar como perdido</button>
+  </div>
+  </div>`;
+}
+
+function renderProvsContrato(p){
+  const cfg = p.provs_cfg||{};
+  const provsCer = getProvsCeremonia(p);
+  const allProvs = [...PROVS_BASE, ...provsCer.filter(pc=>!PROVS_BASE.includes(pc)), ...(p.provs_custom||[]).map(c=>c.nombre)];
+
+  return `<div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Proveedores — origen</h3></div>
+    <div class="sec-body">
+      <div class="prov-table">
+        <div class="prov-row hd"><div class="prov-row-main"><div class="prov-name">Proveedor</div><div>Origen</div></div></div>
+        ${allProvs.map(pv=>renderProvRowContrato(pv,cfg[pv]||'ap',p,(p.provs_data||{})[pv]||{})).join('')}
+      </div>
+      <button class="btn-add" onclick="openModalAddProv()">+ Agregar proveedor</button>
+      <div style="margin-top:10px">
+        <button class="btn-p" onclick="generarPDFProvs()">📄 Generar PDF de proveedores</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderProvRowContrato(pv, origen, p, data){
+  const isNovios = origen==='novios';
+  return `<div class="prov-row" id="prow-${pv.replace(/ /g,'_').replace(/[/]/g,'_')}">
+    <div class="prov-row-main">
+      <div class="prov-name">${pv}</div>
+      <div><select class="prov-origen-sel ${origen==='ap'?'origen-ap':origen==='novios'?'origen-novios':''}"
+        onchange="setProvOrigen('${pv}',this.value)">
+        <option value="ap" ${origen==='ap'?'selected':''}>Gestiona AP</option>
+        <option value="novios" ${origen==='novios'?'selected':''}>Trae la novia</option>
+        <option value="na" ${origen==='na'?'selected':''}>No aplica</option>
+      </select></div>
+    </div>
+    ${isNovios?`<div class="prov-extra"><div class="fg">
+      <div class="field"><label>Nombre del proveedor</label><input value="${data.nombre||''}" onchange="setProvData('${pv}','nombre',this.value)" placeholder="Nombre / empresa"></div>
+      <div class="field"><label>Contacto / teléfono</label><input value="${data.contacto||''}" onchange="setProvData('${pv}','contacto',this.value)" placeholder="+51 9XX XXX XXX"></div>
+    </div></div>`:''}
+  </div>`;
+}
+
+/* ============================================================
+   TAB PRESUPUESTO
+   ============================================================ */
+function renderTabPresup(p){
+  const pres = parseFloat(p.presupuesto_confirmado||p.presupuesto||0);
+  const div = p.div_presupuesto||'todo';
+  const pcts = PCT_DIV[div];
+  const budR=pres*pcts.r, budC=pres*pcts.c, budI=pres*pcts.i;
+  const pax = parseInt(p.invitados)||100;
+  const closePax = [20,30,40,50,60,70,80,100,120,150,200,250,300].reduce((a,b)=>Math.abs(b-pax)<Math.abs(a-pax)?b:a);
+  const catReal = CATERING_PAX[closePax]||39980;
+  const whisky = p.licores_whisky||false;
+  const licTotal = Math.round(pax*(whisky?45.50:35.50));
+  const horaloca = p.hora_loca||false;
+  const cer = Array.isArray(p.tipo_ceremonia)?p.tipo_ceremonia:[];
+
+  function rowsRec(bud){
+    return PCT_REC.map(it=>{
+      if(it.fixed){
+        if(it.n.includes('Licores')) return {n:it.n,asig:licTotal};
+        if(it.opc&&!horaloca) return null;
+        return {n:it.n+' (opcional)',asig:3500};
+      }
+      return {n:it.n,asig:Math.round(bud*it.pct)};
+    }).filter(Boolean);
+  }
+
+  function rowsCer(bud, tipo){
+    const items = tipo==='religiosa'?[{n:'Iglesia',p:.30},{n:'Auto novios',p:.18},{n:'Decoración iglesia',p:.14},{n:'Invitaciones',p:.18}]:
+      tipo==='civil'?[{n:'Municipalidad',p:.50},{n:'Auto novios',p:.30},{n:'Invitaciones',p:.20}]:
+      [{n:'Pérgola/altar',p:.44},{n:'Sacerdote',p:.18},{n:'Municipalidad',p:.20},{n:'Invitaciones',p:.18}];
+    return items.map(i=>({n:i.n,asig:Math.round(bud*i.p)}));
+  }
+
+  const rowsHtml = rows => rows.map(r=>`<div class="presup-row"><div>${r.n}</div><div style="text-align:right">${fmt(r.asig)}</div><div style="text-align:right;color:var(--text-muted)">—</div></div>`).join('');
+
+  return `<div class="tc ${activeTab==='presup'?'act':''}" data-tab="presup">
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>División del presupuesto</h3></div>
+    <div class="sec-body">
+      <div class="field" style="margin-bottom:11px"><label>Distribución</label>
+        <select onchange="uf('div_presupuesto',this.value);renderMain()" style="max-width:400px">
+          <option value="todo" ${div==='todo'?'selected':''}>Recepción + Ceremonia + Imagen (78/9/13%)</option>
+          <option value="rec_cer" ${div==='rec_cer'?'selected':''}>Recepción + Ceremonia (90/10%)</option>
+          <option value="rec_img" ${div==='rec_img'?'selected':''}>Recepción + Imagen personal (86/14%)</option>
+          <option value="solo_rec" ${div==='solo_rec'?'selected':''}>Solo Recepción (100%)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:11px;flex-wrap:wrap">
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" ${whisky?'checked':''} style="accent-color:var(--gold)" onchange="uf('licores_whisky',this.checked);renderMain()"> Licores premium con whisky (S/ 45.50/pp)
+        </label>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" ${horaloca?'checked':''} style="accent-color:var(--gold)" onchange="uf('hora_loca',this.checked);renderMain()"> Incluir Hora Loca (S/ 3,500)
+        </label>
+      </div>
+      <div class="presup-grid">
+        <div class="presup-block ${pcts.r>0?'':'inactive'}"><div class="presup-cat">Recepción</div><div class="presup-amt">${fmt(budR)}</div><div class="presup-pct">${Math.round(pcts.r*100)}%</div></div>
+        <div class="presup-block ${pcts.c>0?'':'inactive'}"><div class="presup-cat">Ceremonia</div><div class="presup-amt">${fmt(budC)}</div><div class="presup-pct">${Math.round(pcts.c*100)}%</div></div>
+        <div class="presup-block ${pcts.i>0?'':'inactive'}"><div class="presup-cat">Imagen personal</div><div class="presup-amt">${fmt(budI)}</div><div class="presup-pct">${Math.round(pcts.i*100)}%</div></div>
+      </div>
+      <div class="presup-items">
+        <div class="presup-row hd"><div>Proveedor</div><div style="text-align:right">Asignado</div><div style="text-align:right">Ref.</div></div>
+        ${pcts.r>0?`<div class="presup-sect">RECEPCIÓN</div>${rowsHtml(rowsRec(budR))}`:''}
+        ${pcts.c>0&&cer.length?cer.map(ct=>`<div class="presup-sect">CEREMONIA — ${ct.toUpperCase()}</div>${rowsHtml(rowsCer(budC,ct))}`).join(''):''}
+        ${pcts.i>0?`<div class="presup-sect">IMAGEN PERSONAL</div>${rowsHtml(PCT_IMG.map(i=>({n:i.n,asig:Math.round(budI*i.pct)})))}`:''}
+      </div>
+      <p style="font-size:11px;color:var(--text-muted);margin-top:8px">Valores referenciales Lima 2026 · No incluyen IGV · No incluyen honorarios AP</p>
+      <div style="margin-top:12px">
+        <button class="btn-p" onclick="generarPDFPresup()">📄 Generar PDF del presupuesto</button>
+      </div>
+    </div>
+  </div>
+  </div>`;
+}
+
+/* ============================================================
+   TAB PROVEEDORES (producción)
+   ============================================================ */
+function renderTabProvs(p){
+  const cfg = p.provs_cfg||{};
+  const data = p.provs_data||{};
+  const provsCer = getProvsCeremonia(p);
+  const allProvs = [...PROVS_BASE, ...provsCer.filter(pc=>!PROVS_BASE.includes(pc)), ...(p.provs_custom||[]).map(c=>c.nombre)];
+  const activos = allProvs.filter(pv=>(cfg[pv]||'ap')!=='na');
+
+  return `<div class="tc ${activeTab==='provs'?'act':''}" data-tab="provs">
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Datos y calificación de proveedores</h3></div>
+    <div class="sec-body">
+      ${activos.map(pv=>{
+        const d = data[pv]||{};
+        const origen = cfg[pv]||'ap';
+        const stars = d.estrellas||0;
+        const montoTotal = parseFloat(d.monto_total||0);
+        const montoReserva = parseFloat(d.monto_reserva||0);
+        const montoAdeudado = montoTotal - montoReserva;
+        return `<div style="border:1px solid var(--border);border-radius:8px;padding:11px;margin-bottom:9px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:500">${pv}</div>
+              <div style="font-size:11px;color:var(--${origen==='novios'?'info':'gold-dark'});margin-top:1px">${origen==='novios'?'Trae la novia':'Gestiona AP'}</div>
+            </div>
+            <div class="stars">${[1,2,3,4,5].map(n=>`<span class="star ${n<=stars?'on':''}" onclick="setProvStars('${pv}',${n})">★</span>`).join('')}</div>
+          </div>
+          <div class="fg g3">
+            <div class="field"><label>Nombre / empresa</label><input value="${d.nombre||''}" onchange="setProvData('${pv}','nombre',this.value)" placeholder="Nombre o razón social"></div>
+            <div class="field"><label>Teléfono / contacto</label><input value="${d.contacto||''}" onchange="setProvData('${pv}','contacto',this.value)" placeholder="+51 9XX XXX XXX"></div>
+            <div class="field"></div>
+            <div class="field"><label>Monto total (S/)</label><input type="number" value="${d.monto_total||''}" onchange="setProvData('${pv}','monto_total',this.value)" placeholder="0"></div>
+            <div class="field"><label>Reserva pagada (S/)</label><input type="number" value="${d.monto_reserva||''}" onchange="setProvData('${pv}','monto_reserva',this.value)" placeholder="0"></div>
+            <div class="field"><label>Adeudado</label>
+              <div style="padding:6px 9px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--cream);color:${montoAdeudado>0?'var(--warning)':'var(--success)'}">
+                ${montoTotal>0?fmt(montoAdeudado):'—'}
+              </div>
+            </div>
+            <div class="field" style="grid-column:1/-1"><label>Reseña de esta boda</label>
+              <textarea rows="2" onchange="setProvData('${pv}','resena',this.value)" placeholder="Cosas buenas, cosas malas, anécdotas...">${d.resena||''}</textarea>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+      <button class="btn-add" onclick="openModalAddProv()">+ Agregar proveedor</button>
+      <div style="margin-top:14px;border-top:2px solid var(--gold);padding-top:12px">
+        ${(()=>{
+          let totTotal=0,totReserva=0;
+          activos.forEach(pv=>{
+            const d=data[pv]||{};
+            totTotal+=parseFloat(d.monto_total||0);
+            totReserva+=parseFloat(d.monto_reserva||0);
+          });
+          const totAdeudado=totTotal-totReserva;
+          return totTotal>0?`
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+            <div style="background:var(--cream);border-radius:8px;padding:10px 12px">
+              <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px">Total boda</div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:20px">${fmt(totTotal)}</div>
+            </div>
+            <div style="background:var(--success-bg);border-radius:8px;padding:10px 12px">
+              <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px">Ya pagado</div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--success)">${fmt(totReserva)}</div>
+            </div>
+            <div style="background:var(--warning-bg);border-radius:8px;padding:10px 12px">
+              <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px">Adeudado</div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--warning)">${fmt(totAdeudado)}</div>
+            </div>
+          </div>`:'<div style="font-size:12px;color:var(--text-muted)">Completá los montos de cada proveedor para ver el resumen financiero.</div>';
+        })()}
+      </div>
+    </div>
+  </div>
+  </div>`;
+}
+
+/* ============================================================
+   TAB GESTIÓN
+   ============================================================ */
+function renderTabGestion(p){
+  const cfg = p.provs_cfg||{};
+  const ts = p.tareas_state||{};
+  const provsCer = getProvsCeremonia(p);
+  const data = p.provs_data||{};
+
+  // Filtrar tareas según configuración de proveedores
+  let tareas = TAREAS.filter(t=>{
+    const provCfg = cfg[t.prov];
+    if(provCfg==='na') return false;
+    if(provCfg==='novios') return t.fase==='coordinacion';
+    return true;
+  });
+
+  // Agregar tareas de proveedores de ceremonia si aplican
+  const cerProvs = provsCer.filter(pv=>!['Invitaciones','Auto novios','Decoración iglesia','Pérgola / altar'].includes(pv));
+
+  // Calcular fecha sugerida para cada tarea
+  const fboda = p.fecha_boda ? new Date(p.fecha_boda+'T12:00:00') : null;
+  const fcontrato = p.fecha_firma ? new Date(p.fecha_firma+'T12:00:00') : null;
+
+  function getFechaSug(t){
+    if(!fboda) return null;
+    const d = new Date(fboda);
+    d.setDate(d.getDate()+t.diasRef);
+    if(fcontrato && d < fcontrato) return fcontrato;
+    return d;
+  }
+
+  function fmtSug(t){
+    const d = getFechaSug(t);
+    if(!d) return t.diasRef ? `${Math.abs(t.diasRef)} días antes` : '—';
+    return d.toLocaleDateString('es-PE',{day:'2-digit',month:'short'});
+  }
+
+  // Ordenar: primero con fecha real asignada (ASC), luego por fecha sugerida calculada, desempate por prioridad proveedor
+  function sortKey(t){
+    const s = ts[t.id]||{};
+    const fechaReal = s.fecha;
+    const pri = PROV_PRIORIDAD.indexOf(t.prov);
+    if(fechaReal){
+      return [0, fechaReal, pri];
+    }
+    const sug = getFechaSug(t);
+    const sugStr = sug ? sug.toISOString().split('T')[0] : '9999-12-31';
+    return [1, sugStr, pri>=0?pri:999];
+  }
+
+  tareas.sort((a,b)=>{
+    const ka=sortKey(a), kb=sortKey(b);
+    if(ka[0]!==kb[0]) return ka[0]-kb[0];
+    if(ka[1]<kb[1]) return -1;
+    if(ka[1]>kb[1]) return 1;
+    return ka[2]-kb[2];
+  });
+
+  const completadas = tareas.filter(t=>(ts[t.id]?.estado||'pendiente')==='done').length;
+  const noAplica = tareas.filter(t=>(ts[t.id]?.estado)==='na').length;
+  const activas = tareas.length - noAplica;
+  const wn = waName(p);
+
+  function tareaHtml(t){
+    const s = ts[t.id]||{estado:'pendiente',fecha:'',quien:[...t.quien]};
+    const estado = s.estado||'pendiente';
+    const q = s.quien||[...t.quien];
+    const provNombre = (data[t.prov]?.nombre)||'';
+    const fechaSug = fmtSug(t);
+
+    return `<div class="tarea-row ${estado==='done'?'done':''} ${estado==='na'?'na':''}">
+      <div class="tarea-info">
+        <div class="tarea-name">${t.n}</div>
+        ${provNombre?`<div class="tarea-prov-name">${t.prov} — ${provNombre}</div>`:''}
+        <div class="tarea-meta">
+          <span class="tarea-prov">${t.prov}</span>
+          <span class="tarea-sug">⏱ ${s.fecha?fmtDate(s.fecha):fechaSug}</span>
+          ${t.detalle?`<button onclick="mostrarDetalle(this)" data-detalle="${t.detalle}" style="font-size:10px;padding:1px 6px;border:1px solid var(--gold);border-radius:20px;background:var(--gold-bg);color:var(--gold-dark);cursor:pointer;font-family:inherit">Ver detalle</button>`:''}
+        </div>
+        <div class="resp-btns" style="margin-top:4px">
+          <button class="rb ${q.includes('wp')?'wp':''}" onclick="toggleResp('${t.id}','wp')">Alex</button>
+          <button class="rb ${q.includes('wa')?'wa':''}" onclick="toggleResp('${t.id}','wa')">${wn}</button>
+          <button class="rb ${q.includes('novios')?'nov':''}" onclick="toggleResp('${t.id}','novios')">Novios</button>
+        </div>
+      </div>
+      <div class="tarea-controls">
+        <div class="tarea-date-wrap">
+          <input type="date" class="date-input" value="${s.fecha||''}" onchange="setTS('${t.id}','fecha',this.value)">
+        </div>
+        <div class="tarea-status">
+          <button class="status-btn ${estado==='done'?'done':''}" onclick="setTS('${t.id}','estado','${estado==='done'?'pendiente':'done'}')">✓</button>
+          <button class="status-btn ${estado==='na'?'na':''}" onclick="setTS('${t.id}','estado','${estado==='na'?'pendiente':'na'}')">N/A</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  const rsvp = p.rsvp_activo||false;
+
+  return `<div class="tc ${activeTab==='gestion'?'act':''}" data-tab="gestion">
+  <div class="rsvp-card">
+    <div class="rsvp-info"><h4>RSVP — Confirmación de invitados</h4><p>Servicio adicional · S/ 150 · 3 días · 20 días antes de la boda</p></div>
+    <label class="toggle"><input type="checkbox" ${rsvp?'checked':''} onchange="uf('rsvp_activo',this.checked)"><span class="toggle-sl"></span></label>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span>
+      <h3>Tareas del evento <span style="font-size:11px;color:var(--text-muted);font-weight:400;margin-left:6px">${completadas}/${activas} completadas</span></h3>
+    </div>
+    <div class="sec-body" style="padding:0">
+      ${tareas.map(tareaHtml).join('')}
+    </div>
+  </div>
+  <div style="margin-top:12px">
+    <button class="btn-p" onclick="generarPDFGestion()">📄 Generar PDF de gestión</button>
+  </div>
+  </div>`;
+}
+
+/* ============================================================
+   TAB DOCUMENTACIÓN
+   ============================================================ */
+function renderTabDocs(p){
+  const docs = p.documentos||DOCS_BASE.map(d=>({...d,generado:false,entregado:false}));
+
+  // Guía de evento
+  const guia = p.guia_evento||[
+    ...KIT_BANO.map(n=>({id:'kb_'+n.replace(/ /g,'_'),n,cant:'',ingreso:false,cierre:'',tipo:'kit'})),
+    ...TAPPERS_BASE.map(t=>({id:'tap_'+t.n.replace(/ /g,'_'),n:t.n,cant:t.cant,ingreso:false,cierre:'',tipo:'tapper'})),
+  ];
+
+  return `<div class="tc ${activeTab==='docs'?'act':''}" data-tab="docs">
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Documentos generados y entregados</h3></div>
+    <div class="sec-body">
+      <div class="docs-table">
+        <div class="docs-hd"><div>Documento</div><div>Generado</div><div>Entregado</div></div>
+        ${docs.map((d,i)=>`<div class="doc-row">
+          <div>${d.n}</div>
+          <div><input type="checkbox" ${d.generado?'checked':''} style="width:15px;height:15px;accent-color:var(--gold);cursor:pointer" onchange="updateDoc(${i},'generado',this.checked)"></div>
+          <div><input type="checkbox" ${d.entregado?'checked':''} style="width:15px;height:15px;accent-color:var(--success);cursor:pointer" onchange="updateDoc(${i},'entregado',this.checked)"></div>
+        </div>`).join('')}
+      </div>
+      <button class="btn-add" style="margin-top:8px" onclick="addDoc()">+ Agregar documento</button>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Guía de evento</h3></div>
+    <div class="sec-body">
+      <p style="font-size:12px;color:var(--text-sec);margin-bottom:10px">Se completa en el timing (8 días antes). Registra todo lo que entra al evento y el cierre.</p>
+      <div class="guia-table">
+        <div class="guia-hd"><div>Ítem</div><div>Cant. declarada</div><div>✓ Ingreso</div><div>Cierre / devolución</div></div>
+        <div class="guia-section">KIT DE BAÑO</div>
+        ${guia.filter(g=>g.tipo==='kit').map((g,i)=>`<div class="guia-row">
+          <div>${g.n}</div>
+          <div><input type="text" value="${g.cant||''}" onchange="updateGuia('${g.id}','cant',this.value)" placeholder="cantidad"></div>
+          <div style="justify-content:center"><input type="checkbox" ${g.ingreso?'checked':''} style="accent-color:var(--gold);width:15px;height:15px;cursor:pointer" onchange="updateGuia('${g.id}','ingreso',this.checked)"></div>
+          <div><input type="text" value="${g.cierre||''}" onchange="updateGuia('${g.id}','cierre',this.value)" placeholder="—"></div>
+        </div>`).join('')}
+        <div class="guia-section">TÁPPERS</div>
+        ${guia.filter(g=>g.tipo==='tapper').map(g=>`<div class="guia-row">
+          <div>${g.n}</div>
+          <div><input type="text" value="${g.cant||''}" onchange="updateGuia('${g.id}','cant',this.value)" placeholder="${g.cant||''}"></div>
+          <div style="justify-content:center"><input type="checkbox" ${g.ingreso?'checked':''} style="accent-color:var(--gold);width:15px;height:15px;cursor:pointer" onchange="updateGuia('${g.id}','ingreso',this.checked)"></div>
+          <div><input type="text" value="${g.cierre||''}" onchange="updateGuia('${g.id}','cierre',this.value)" placeholder="—"></div>
+        </div>`).join('')}
+        ${guia.filter(g=>g.tipo==='custom').map(g=>`<div class="guia-row">
+          <div><input type="text" value="${g.n}" onchange="updateGuia('${g.id}','n',this.value)" style="font-size:13px;border:none;background:none;width:100%;outline:none"></div>
+          <div><input type="text" value="${g.cant||''}" onchange="updateGuia('${g.id}','cant',this.value)" placeholder="cantidad"></div>
+          <div style="justify-content:center"><input type="checkbox" ${g.ingreso?'checked':''} style="accent-color:var(--gold);width:15px;height:15px;cursor:pointer" onchange="updateGuia('${g.id}','ingreso',this.checked)"></div>
+          <div><input type="text" value="${g.cierre||''}" onchange="updateGuia('${g.id}','cierre',this.value)" placeholder="—"></div>
+        </div>`).join('')}
+      </div>
+      <button class="btn-add" onclick="addGuiaItem()">+ Agregar ítem a la guía</button>
+    </div>
+  </div>
+  </div>`;
+}
+
+/* ============================================================
+   TAB FOTOS
+   ============================================================ */
+function renderTabFotos(p){
+  const fotos = p.fotos||[];
+  return `<div class="tc ${activeTab==='fotos'?'act':''}" data-tab="fotos">
+  <div class="sec">
+    <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Registro fotográfico</h3></div>
+    <div class="sec-body">
+      ${fotos.length?`<div class="foto-grid">${fotos.map((f,i)=>`
+        <div class="foto-item">
+          ${f.data?`<img class="foto-img" src="${f.data}" alt="${f.nombre}">`:`<div class="foto-img-placeholder">📷</div>`}
+          <div class="foto-info">
+            <div class="foto-nombre">${f.nombre||'Sin nombre'}</div>
+            <div class="foto-fecha">${fmtDate(f.fecha)}</div>
+          </div>
+        </div>`).join('')}</div>`:'<div style="color:var(--text-muted);font-size:13px;margin-bottom:10px">Sin fotos registradas.</div>'}
+      <button class="btn-add" onclick="openModalFoto()">+ Agregar foto</button>
+    </div>
+  </div>
+  </div>`;
+}
+
+/* ============================================================
+   MÓDULO PROVEEDORES GLOBAL
+   ============================================================ */
+function renderProvModulo(){
+  const main = document.getElementById('main');
+  document.getElementById('hdr-pair').innerHTML='<strong>Directorio de proveedores</strong>';
+
+  // Consolidar todos los proveedores de todas las bodas
+  const mapa = {};
+  parejas.forEach(p=>{
+    const data = p.provs_data||{};
+    const cfg = p.provs_cfg||{};
+    Object.keys(data).forEach(pv=>{
+      const d = data[pv];
+      if(!d.nombre) return;
+      const key = d.nombre.toLowerCase().trim();
+      if(!mapa[key]) mapa[key]={nombre:d.nombre,contacto:d.contacto||'',rubro:pv,resenas:[]};
+      if(d.estrellas||d.resena){
+        mapa[key].resenas.push({
+          boda:`${p.novia||'?'} & ${p.novio||'?'}`,
+          fecha:p.fecha_boda||'',
+          estrellas:d.estrellas||0,
+          texto:d.resena||''
+        });
+      }
+    });
+  });
+
+  // También incluir proveedoresDB manual
+  proveedoresDB.forEach(pv=>{
+    const key = pv.nombre.toLowerCase().trim();
+    if(!mapa[key]) mapa[key]={nombre:pv.nombre,contacto:pv.contacto||'',rubro:pv.rubro||'',resenas:pv.resenas||[]};
+  });
+
+  const lista = Object.values(mapa).sort((a,b)=>{
+    const avgA = a.resenas.length?a.resenas.reduce((s,r)=>s+r.estrellas,0)/a.resenas.length:0;
+    const avgB = b.resenas.length?b.resenas.reduce((s,r)=>s+r.estrellas,0)/b.resenas.length:0;
+    return avgB-avgA;
+  });
+
+  main.innerHTML=`<div class="prov-modulo">
+  <h2>Directorio de proveedores</h2>
+  <p style="font-size:13px;color:var(--text-sec);margin-bottom:14px">Proveedores de todas las bodas · Ordenados por calificación promedio</p>
+  ${lista.length?lista.map(pv=>{
+    const avg = pv.resenas.length?pv.resenas.reduce((s,r)=>s+(r.estrellas||0),0)/pv.resenas.length:0;
+    return `<div class="prov-card">
+      <div class="prov-card-hdr">
+        <div class="prov-card-info">
+          <div class="prov-card-nombre">${pv.nombre}</div>
+          <div class="prov-card-rubro">${pv.rubro}</div>
+          ${pv.contacto?`<div class="prov-card-tel">${pv.contacto}</div>`:''}
+          ${avg>0?`<div class="prov-avg">${[1,2,3,4,5].map(n=>`<span style="color:${n<=Math.round(avg)?'#F4B942':'#ddd'};font-size:14px">★</span>`).join('')}<span style="font-size:11px;color:var(--text-muted);margin-left:3px">${avg.toFixed(1)} (${pv.resenas.length} ${pv.resenas.length===1?'boda':'bodas'})</span></div>`:'<div style="font-size:11px;color:var(--text-muted);margin-top:2px">Sin calificación aún</div>'}
+        </div>
+      </div>
+      ${pv.resenas.length?`<div class="prov-resenas">${pv.resenas.map(r=>`
+        <div class="resena-item">
+          <div class="resena-boda">${r.boda}${r.fecha?' · '+fmtDate(r.fecha):''} · ${[1,2,3,4,5].map(n=>`<span style="color:${n<=r.estrellas?'#F4B942':'#ddd'}">★</span>`).join('')}</div>
+          ${r.texto?`<div class="resena-texto">${r.texto}</div>`:''}
+        </div>`).join('')}</div>`:''}
+    </div>`;
+  }).join(''):'<div style="color:var(--text-muted);font-size:13px">Sin proveedores registrados aún. Los proveedores aparecen automáticamente cuando completan sus datos en las fichas de producción.</div>'}
+  </div>`;
+}
+
+
+/* ============================================================
+   ACCIONES GENERALES
+   ============================================================ */
+function toggleSec(hdr){ hdr.nextElementSibling.classList.toggle('coll'); }
+
+function uf(k,v){ const p=getP(); if(!p)return; p[k]=v; p._localTs=new Date().toISOString(); save(); }
+
+function toggleCer(tipo,checked){
+  const p=getP(); if(!p)return;
+  let cer=Array.isArray(p.tipo_ceremonia)?[...p.tipo_ceremonia]:[];
+  if(checked){if(!cer.includes(tipo)) cer.push(tipo);}
+  else {cer=cer.filter(c=>c!==tipo);}
+  p.tipo_ceremonia=cer; save();
+}
+
+function updateWA(wa){ const p=getP(); if(!p)return; p.wa_asignada=wa; save(); renderMain(); renderSB(); }
+
+function selPaquete(pk){
+  const p=getP(); if(!p)return; p.paquete=pk;
+  if(PRECIO_PKG[pk]) p.precio_final=PRECIO_PKG[pk];
+  save(); renderMain();
+}
+
+function selMovilidad(val){
+  const p=getP(); if(!p)return;
+  const v=parseFloat(val);
+  if(v===-1){ p.movilidad_custom=true; p.movilidad_monto=0; }
+  else { p.movilidad_custom=false; p.movilidad_monto=v; }
+  save(); renderMain();
+}
+
+function cambiarEtapa(e){
+  const p=getP(); if(!p)return;
+  p.etapa=e; activeEtapa=e;
+  save(); renderSB(); renderMain();
+}
+
+function marcarPerdido(){
+  const p=getP(); if(!p)return;
+  if(!confirm('¿Marcar como perdido? Se registrará en qué etapa se cayó.')) return;
+  p.perdido_en=ETAPAS.find(e=>e.id===p.etapa)?.label||p.etapa;
+  p.etapa='perdido'; activeEtapa='perdido';
+  save(); renderSB(); renderMain();
+}
+
+function confirmarEliminar(){
+  const p=getP(); if(!p)return;
+  if(!confirm(`¿Eliminar la ficha de ${p.novia||'esta pareja'}? Esta acción no se puede deshacer.`)) return;
+  parejas=parejas.filter(x=>x.id!==p.id); activaId=null; save(); renderSB(); renderMain();
+}
+
+/* PROVEEDORES */
+function setProvOrigen(pv,val){
+  const p=getP(); if(!p)return;
+  if(!p.provs_cfg) p.provs_cfg={};
+  p.provs_cfg[pv]=val; save(); renderMain();
+}
+
+function setProvData(pv,field,val){
+  const p=getP(); if(!p)return;
+  if(!p.provs_data) p.provs_data={};
+  if(!p.provs_data[pv]) p.provs_data[pv]={};
+  p.provs_data[pv][field]=val; save();
+}
+
+function setProvStars(pv,n){
+  const p=getP(); if(!p)return;
+  if(!p.provs_data) p.provs_data={};
+  if(!p.provs_data[pv]) p.provs_data[pv]={};
+  p.provs_data[pv].estrellas=n; save(); renderMain();
+}
+
+/* TAREAS */
+function setTS(id,field,val){
+  const p=getP(); if(!p)return;
+  if(!p.tareas_state) p.tareas_state={};
+  if(!p.tareas_state[id]){
+    const t=TAREAS.find(t=>t.id===id);
+    p.tareas_state[id]={estado:'pendiente',fecha:'',quien:t?[...t.quien]:[]};
+  }
+  p.tareas_state[id][field]=val;
+  save();
+  /* Auto Calendar cuando se asigna fecha */
+  if(field==='fecha'&&val&&gcalOn) crearEvento(id);
+  else if(field==='fecha'&&val) crearEventoCalendar(id);
+  renderMain();
+}
+
+function toggleResp(id,rol){
+  const p=getP(); if(!p)return;
+  if(!p.tareas_state) p.tareas_state={};
+  if(!p.tareas_state[id]){
+    const t=TAREAS.find(t=>t.id===id);
+    p.tareas_state[id]={estado:'pendiente',fecha:'',quien:t?[...t.quien]:[]};
+  }
+  const q=p.tareas_state[id].quien;
+  const i=q.indexOf(rol); if(i>=0) q.splice(i,1); else q.push(rol);
+  save(); renderMain();
+}
+
+/* DOCS */
+function updateDoc(i,f,v){
+  const p=getP(); if(!p)return;
+  if(!p.documentos) p.documentos=DOCS_BASE.map(d=>({...d,generado:false,entregado:false}));
+  p.documentos[i][f]=v; save();
+}
+function addDoc(){
+  const n=prompt('Nombre del documento:'); if(!n)return;
+  const p=getP(); if(!p)return;
+  if(!p.documentos) p.documentos=DOCS_BASE.map(d=>({...d,generado:false,entregado:false}));
+  p.documentos.push({id:'d_'+Date.now(),n,generado:false,entregado:false});
+  save(); renderMain();
+}
+
+/* GUÍA */
+function updateGuia(id,field,val){
+  const p=getP(); if(!p)return;
+  if(!p.guia_evento) initGuia(p);
+  const item=p.guia_evento.find(g=>g.id===id);
+  if(item) item[field]=field==='ingreso'?val==='true'||val===true:val;
+  save();
+}
+function initGuia(p){
+  p.guia_evento=[
+    ...KIT_BANO.map(n=>({id:'kb_'+n.replace(/ /g,'_'),n,cant:'',ingreso:false,cierre:'',tipo:'kit'})),
+    ...TAPPERS_BASE.map(t=>({id:'tap_'+t.n.replace(/ /g,'_'),n:t.n,cant:t.cant,ingreso:false,cierre:'',tipo:'tapper'})),
+  ];
+}
+function addGuiaItem(){
+  const n=prompt('Nombre del ítem:'); if(!n)return;
+  const p=getP(); if(!p)return;
+  if(!p.guia_evento) initGuia(p);
+  p.guia_evento.push({id:'g_'+Date.now(),n,cant:'',ingreso:false,cierre:'',tipo:'custom'});
+  save(); renderMain();
+}
+
+/* ============================================================
+   CALENDARIO
+   ============================================================ */
+function agendarCita(){
+  const f=document.getElementById('cita-f')?.value;
+  const h=document.getElementById('cita-h')?.value;
+  const m=document.getElementById('cita-m')?.value;
+  const tipo=document.getElementById('cita-tipo')?.value;
+  const n=document.getElementById('cita-n')?.value;
+  if(!f){alert('Ingresá la fecha de la cita');return;}
+  const p=getP(); if(!p)return;
+  p.cita_fecha=f; p.cita_hora=h; p.cita_modalidad=m;
+  p.cita_pagada=tipo==='pagada';
+  p.cita_notas=n;
+  p.etapa='cita'; activeEtapa='cita';
+  save();
+  const title=`Cita Diagnóstico — ${p.novia||'Novia'} & ${p.novio||'Novio'}${p.cita_pagada?' (pagada S/150)':''}`;
+  const details=`Vendedora: ${p.vendedor||vendedor}
+Modalidad: ${m}
+${n?'Notas: '+n:''}`;
+  abrirCalendar(title,f,h,h?sumarHora(h,1):null,details);
+  renderSB(); renderMain();
+}
+
+function crearEventoCalendar(tid){
+  const p=getP(); if(!p)return;
+  const t=TAREAS.find(t=>t.id===tid); if(!t)return;
+  const s=p.tareas_state?.[tid]; if(!s?.fecha)return;
+  const q=(s.quien||t.quien).map(r=>r==='wa'?waName(p):r==='wp'?'Alex':'Novios').join(', ');
+  const title=`${t.n} — ${p.novia||'Novia'} & ${p.novio||'Novio'}`;
+  const details=`Responsable: ${q}
+Proveedor: ${t.prov}
+Boda: ${fmtDate(p.fecha_boda)}`;
+  abrirCalendar(title,s.fecha,'09:00','10:00',details);
+}
+
+function crearEvento(tid){ crearEventoCalendar(tid); }
+
+function crearRecordatorioContacto(){
+  const p=getP(); if(!p||!p.prox_contacto_fecha)return;
+  const title=`📞 Seguimiento — ${p.novia||'Novia'} & ${p.novio||'Novio'}`;
+  const details=`Vendedora: ${p.vendedor||vendedor}
+Etapa: ${ETAPAS.find(e=>e.id===p.etapa)?.label||''}`;
+  abrirCalendar(title,p.prox_contacto_fecha,p.prox_contacto_hora||'10:00',null,details);
+}
+
+function crearRecordatorioSaldo(){
+  const p=getP(); if(!p||!p.fecha_saldo)return;
+  const precio=parseFloat(p.precio_final||0);
+  const igv=p.con_igv?precio*0.18:0;
+  const desc=p.cita_pagada?150:0;
+  const movil=parseFloat(p.movilidad_monto||0);
+  const total=precio+igv+movil-desc;
+  const pct=parseFloat(p.pct_adelanto||50)/100;
+  const saldo=total*(1-pct);
+  const title=`💰 Cobrar saldo — ${p.novia||'Novia'} & ${p.novio||'Novio'}`;
+  const details=`Saldo: ${fmt(saldo)}
+Paquete: ${p.paquete||'—'}
+Boda: ${fmtDate(p.fecha_boda)}`;
+  abrirCalendar(title,p.fecha_saldo,'09:00','10:00',details);
+}
+
+function abrirCalendar(title,fecha,horaIni,horaFin,details){
+  const d=fecha.replace(/-/g,'');
+  const hi=(horaIni||'09:00').replace(':','')+'00';
+  const hf=horaFin?(horaFin.replace(':','')+'00'):sumarHoraStr(hi,1);
+  const url=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${d}T${hi}/${d}T${hf}&details=${encodeURIComponent(details||'')}`;
+  window.open(url,'_blank');
+}
+
+function sumarHoraStr(hhmmss,horas){
+  const h=parseInt(hhmmss.substring(0,2))+horas;
+  return pad2(h)+hhmmss.substring(2);
+}
+function sumarHora(hhmm,horas){
+  const parts=hhmm.split(':');
+  return pad2(parseInt(parts[0])+horas)+':'+parts[1];
+}
+
+
+
+/* ============================================================
+   MODALES
+   ============================================================ */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+function openModalContacto(){
+  document.getElementById('mc-fecha').value=new Date().toISOString().split('T')[0];
+  document.getElementById('mc-canal').value='whatsapp';
+  document.getElementById('mc-nota').value='';
+  openModal('modal-contacto');
+}
+
+function guardarContacto(){
+  const p=getP(); if(!p)return;
+  if(!p.contactos_lead) p.contactos_lead=[];
+  const f=document.getElementById('mc-fecha').value;
+  const c=document.getElementById('mc-canal').value;
+  const n=document.getElementById('mc-nota').value;
+  if(!n){alert('Ingresá una nota del contacto');return;}
+  p.contactos_lead.push({id:Date.now(),fecha:f,canal:c,nota:n});
+  save(); closeModal('modal-contacto'); renderMain();
+}
+
+function openModalSeg(){
+  document.getElementById('seg-f').value=new Date().toISOString().split('T')[0];
+  document.getElementById('seg-n').value='';
+  openModal('modal-seg');
+}
+
+function guardarSeg(){
+  const p=getP(); if(!p)return;
+  if(!p.seguimientos) p.seguimientos=[];
+  const f=document.getElementById('seg-f').value;
+  const n=document.getElementById('seg-n').value;
+  const e=document.getElementById('seg-e').value;
+  if(!n){alert('Ingresá una nota');return;}
+  p.seguimientos.push({id:Date.now(),fecha:f,nota:n,estado:e});
+  save(); closeModal('modal-seg'); renderMain();
+}
+
+function openModalAddProv(){
+  document.getElementById('ap-nombre').value='';
+  document.getElementById('ap-origen').value='ap';
+  document.getElementById('ap-cont-nombre').value='';
+  document.getElementById('ap-cont-tel').value='';
+  document.getElementById('ap-extra').style.display='none';
+  openModal('modal-addprov');
+}
+
+function checkOrigenProv(){
+  const v=document.getElementById('ap-origen').value;
+  document.getElementById('ap-extra').style.display=v==='novios'?'block':'none';
+}
+
+function guardarAddProv(){
+  const p=getP(); if(!p)return;
+  const nombre=document.getElementById('ap-nombre').value.trim();
+  if(!nombre){alert('Ingresá el nombre del proveedor');return;}
+  const origen=document.getElementById('ap-origen').value;
+  if(!p.provs_custom) p.provs_custom=[];
+  if(!p.provs_cfg) p.provs_cfg={};
+  if(!p.provs_data) p.provs_data={};
+  p.provs_custom.push({nombre,origen});
+  p.provs_cfg[nombre]=origen;
+  if(origen==='novios'){
+    p.provs_data[nombre]={
+      nombre:document.getElementById('ap-cont-nombre').value,
+      contacto:document.getElementById('ap-cont-tel').value,
+    };
+  }
+  save(); closeModal('modal-addprov'); renderMain();
+}
+
+function openModalFoto(){
+  document.getElementById('foto-nombre').value='';
+  document.getElementById('foto-file').value='';
+  openModal('modal-foto');
+}
+
+function guardarFoto(){
+  const p=getP(); if(!p)return;
+  const nombre=document.getElementById('foto-nombre').value.trim()||'Sin nombre';
+  const file=document.getElementById('foto-file').files[0];
+  if(!file){alert('Seleccioná una foto');return;}
+  const reader=new FileReader();
+  reader.onload=function(e){
+    if(!p.fotos) p.fotos=[];
+    p.fotos.push({id:Date.now(),nombre,fecha:new Date().toISOString().split('T')[0],data:e.target.result});
+    save(); closeModal('modal-foto'); renderMain();
+  };
+  reader.readAsDataURL(file);
+}
+
+function crearPareja(){
+  const novia=document.getElementById('np-novia').value.trim();
+  const novio=document.getElementById('np-novio').value.trim();
+  if(!novia&&!novio){alert('Ingresá al menos el nombre de la novia');return;}
+  const vend=document.getElementById('np-vend').value.trim()||vendedor;
+  vendedor=vend; localStorage.setItem('ap_vendedor3',vend);
+  const nueva={
+    id:'p_'+Date.now(),novia,novio,
+    cel_novia:document.getElementById('np-cel').value,
+    fecha_boda:document.getElementById('np-fecha').value,
+    tipo_evento:document.getElementById('np-tipo').value,
+    invitados:document.getElementById('np-inv').value,
+    presupuesto:document.getElementById('np-pres').value,
+    vendedor:vend,etapa:'lead',
+    contactos_lead:[],seguimientos:[],tipo_ceremonia:[],
+  };
+  parejas.push(nueva); save();
+  activaId=nueva.id; activeEtapa='lead';
+  closeModal('modal-new'); renderSB(); renderMain();
+  ['np-novia','np-novio','np-cel','np-fecha','np-inv','np-pres'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+if(!parejas.length){
+  parejas=[
+    {id:'p1',novia:'Sofía Medrano',novio:'Diego Villanueva',cel_novia:'+51 987 654 321',fecha_boda:'2026-11-15',tipo_evento:'boda',tipo_ceremonia:['religiosa','civil'],cer_donde:'iglesia',cer_ap_gestiona:true,cer_mismo_dia:true,invitados:150,presupuesto:95000,origen_cta:'BODA',etapa:'produccion',wa_asignada:'andrea',paquete:'Wedding Total',precio_final:8900,pct_adelanto:50,adelanto_pagado:true,cita_pagada:true,seguimientos:[],contactos_lead:[],documentos:DOCS_BASE.map((d,i)=>({...d,generado:i<3,entregado:i<2})),provs_cfg:{},provs_data:{Fotografía:{nombre:'Estudio Lumière',contacto:'+51 999 111 222',estrellas:5,resena:'Excelente trabajo, puntual y muy profesional.'}},tareas_state:{},fecha_firma:'2026-03-01'},
+    {id:'p2',novia:'Valeria Torres',novio:'Andrés Quispe',cel_novia:'+51 976 543 210',fecha_boda:'2026-09-20',tipo_evento:'boda',tipo_ceremonia:['religiosa'],cer_donde:'iglesia',invitados:120,presupuesto:70000,origen_cta:'QUIERO',etapa:'negociacion',wa_asignada:'claudia',seguimientos:[{id:1,fecha:'2026-06-01',nota:'Muy interesados. Comparan con otro planner.',estado:'interesado'}],contactos_lead:[{id:1,fecha:'2026-05-28',canal:'whatsapp',nota:'Primer mensaje por Instagram. Pide info de paquetes.'},{id:2,fecha:'2026-05-30',canal:'call',nota:'Llamada de 20 min. Fecha definida, presupuesto flexible.'}]},
+    {id:'p3',novia:'Camila Rivas',novio:'',cel_novia:'+51 965 432 100',fecha_boda:'',tipo_evento:'boda',tipo_ceremonia:[],invitados:80,presupuesto:45000,etapa:'lead',seguimientos:[],contactos_lead:[{id:1,fecha:'2026-06-10',canal:'whatsapp',nota:'Escribió por el story. Quiere info de precios.'}],vendedor:'Camila'},
+  ];
+  save();
+}
+
+renderSB();
+renderMain();
+
+
+function mostrarDetalle(btn){ alert(btn.getAttribute("data-detalle")); }
+
+/* ============================================================
+   SINCRONIZACIÓN CON GOOGLE SHEETS
+   ============================================================ */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycby4U1_58UGalY_uCMgQwmIWAxch_taKN_Qjavk6IKlX6cBofFSskDNsJ0qCuIqpVBLr/exec';
+
+let syncInterval = null;
+let lastSyncTime = null;
+
+async function gasCall(params) {
+  const url = GAS_URL + '?' + Object.entries(params).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+  const r = await fetch(url);
+  return await r.json();
+}
+
+async function syncLoad() {
+  try {
+    const r = await gasCall({action:'getParejas'});
+    if(r.data) {
+      const remote = JSON.parse(r.data);
+      if(remote.length > 0) {
+        // Smart merge: for each remote pareja, only update if remote is newer
+        const localMap = {};
+        parejas.forEach(p => localMap[p.id] = p);
+        let changed = false;
+        remote.forEach(rp => {
+          const lp = localMap[rp.id];
+          if(!lp) {
+            // New pareja from another user - add it
+            parejas.push(rp);
+            changed = true;
+          } else {
+            // Compare timestamps - remote wins only if newer
+            const remoteTs = rp._localTs || '2000-01-01';
+            const localTs  = lp._localTs  || '2099-01-01';
+            if(remoteTs > localTs) {
+              Object.assign(lp, rp);
+              changed = true;
+            }
+          }
+        });
+        if(changed) localStorage.setItem('ap_crm3', JSON.stringify(parejas));
+      }
+    }
+    const r2 = await gasCall({action:'getProveedores'});
+    if(r2.data) {
+      const remoteP = JSON.parse(r2.data);
+      if(remoteP.length > 0) {
+        proveedoresDB = remoteP;
+        localStorage.setItem('ap_provs3', JSON.stringify(proveedoresDB));
+      }
+    }
+    lastSyncTime = new Date();
+    syncOnline = true;
+    updateSyncStatus(true);
+    renderSB();
+    if(activaId) renderMain();
+  } catch(e) {
+    console.warn('Sync load:', e.message);
+    if(!syncOnline) updateSyncStatus(false);
+  }
+}
+
+async function syncSave() {
+  try {
+    await gasCall({action:'saveParejas', data:JSON.stringify(parejas)});
+    await gasCall({action:'saveProveedores', data:JSON.stringify(proveedoresDB)});
+    lastSyncTime = new Date();
+    syncOnline = true;
+    updateSyncStatus(true);
+  } catch(e) {
+    console.warn('Sync save:', e.message);
+    // Guardar local igual, no mostrar error
+  }
+}
+
+function updateSyncStatus(ok) {
+  const dot = document.getElementById('gcal-dot');
+  const lbl = document.getElementById('gcal-lbl');
+  if(!dot) return;
+  if(ok) {
+    dot.className = 'gcal-dot on';
+    const t = lastSyncTime ? lastSyncTime.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'}) : '';
+    lbl.textContent = 'Sincronizado ' + t;
+  } else {
+    dot.className = 'gcal-dot';
+    lbl.textContent = 'Sin conexión — guardado local';
+  }
+}
+
+function startAutoSync() {
+  syncLoad();
+  if(syncInterval) clearInterval(syncInterval);
+  // Sync cada 60 segundos en lugar de 30
+  syncInterval = setInterval(()=>{
+    if(document.visibilityState === 'visible') syncLoad();
+  }, 60000);
+}
+
+/* Override save para que también guarde en Google */
+const _savOrig = save;
+function save() {
+  // Stamp each pareja with local update time
+  const now = new Date().toISOString();
+  parejas.forEach(p=>{ if(!p._localTs) p._localTs = now; });
+  localStorage.setItem('ap_crm3', JSON.stringify(parejas));
+  if(typeof syncOnline !== 'undefined' && syncOnline) syncSave();
+}
+
+const _saveProvsOrig = saveProvs;
+function saveProvs() {
+  localStorage.setItem('ap_provs3', JSON.stringify(proveedoresDB));
+  if(typeof syncOnline !== 'undefined' && syncOnline) syncSave();
+}
+
+function connectGCal() {
+  const dot = document.getElementById('gcal-dot');
+  const lbl = document.getElementById('gcal-lbl');
+  dot.className = 'gcal-dot';
+  lbl.textContent = 'Conectando...';
+  gasCall({action:'ping'}).then(r => {
+    if(r.ok) {
+      startAutoSync();
+    } else {
+      lbl.textContent = 'Error de conexión';
+    }
+  }).catch(e => {
+    dot.className = 'gcal-dot';
+    lbl.textContent = 'Error — revisar conexión';
+  });
+}
+
+// Auto-start sync on load
+startAutoSync();
+
+/* ============================================================
+   GENERACIÓN DE PDFs
+   ============================================================ */
+function generarPDFPresup(){
+  const p = getP(); if(!p) return;
+  const pres = parseFloat(p.presupuesto_confirmado||p.presupuesto||0);
+  const div = p.div_presupuesto||'todo';
+  const pcts = PCT_DIV[div];
+  const budR=pres*pcts.r, budC=pres*pcts.c, budI=pres*pcts.i;
+  const pax = parseInt(p.invitados)||100;
+  const closePax = [20,30,40,50,60,70,80,100,120,150,200,250,300].reduce((a,b)=>Math.abs(b-pax)<Math.abs(a-pax)?b:a);
+  const licTotal = Math.round(pax*(p.licores_whisky?45.50:35.50));
+  const cer = Array.isArray(p.tipo_ceremonia)?p.tipo_ceremonia:[];
+
+  function rowsRec(bud){
+    return PCT_REC.map(it=>{
+      if(it.fixed){ if(it.n.includes('Licores')) return {n:it.n,asig:licTotal}; if(it.opc&&!p.hora_loca) return null; return {n:it.n+' (opcional)',asig:3500}; }
+      return {n:it.n,asig:Math.round(bud*it.pct)};
+    }).filter(Boolean);
+  }
+
+  let html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <style>
+    body{font-family:'DM Sans',Arial,sans-serif;padding:32px;color:#1A1A1A;font-size:13px}
+    .logo{font-size:18px;letter-spacing:3px;font-weight:500;margin-bottom:4px}
+    .logo span{color:#B8A48A}
+    h1{font-size:22px;font-weight:400;margin:16px 0 4px;font-family:Georgia,serif}
+    .sub{color:#6B6560;font-size:12px;margin-bottom:20px}
+    .block{margin-bottom:20px}
+    .block-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#B8A48A;margin-bottom:8px;border-bottom:1px solid #E8E4DC;padding-bottom:4px}
+    .totals{display:flex;gap:16px;margin-bottom:20px}
+    .tot{flex:1;background:#FAF6F0;border:1px solid #E8E4DC;border-radius:8px;padding:12px}
+    .tot-lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#A09890;margin-bottom:4px}
+    .tot-val{font-size:22px;font-family:Georgia,serif}
+    table{width:100%;border-collapse:collapse;margin-bottom:12px}
+    th{text-align:left;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#A09890;padding:6px 8px;background:#F5F3EF}
+    td{padding:7px 8px;border-bottom:1px solid #E8E4DC;font-size:13px}
+    .sect{background:#EDE9E1;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#8A7560;font-weight:500;padding:5px 8px}
+    .footer{margin-top:32px;padding-top:12px;border-top:1px solid #E8E4DC;font-size:11px;color:#A09890;text-align:center}
+    @media print{body{padding:16px}}
+  </style></head><body>
+  <div class="logo">AP <span>|</span> PLANNER COACH</div>
+  <h1>${p.novia||'Novia'} & ${p.novio||'Novio'}</h1>
+  <div class="sub">Distribución de presupuesto · ${new Date().toLocaleDateString('es-PE',{day:'2-digit',month:'long',year:'numeric'})}</div>
+  <div class="totals">
+    <div class="tot"><div class="tot-lbl">Presupuesto total</div><div class="tot-val">${fmt(pres)}</div></div>
+    ${pcts.r>0?`<div class="tot"><div class="tot-lbl">Recepción (${Math.round(pcts.r*100)}%)</div><div class="tot-val">${fmt(budR)}</div></div>`:''}
+    ${pcts.c>0?`<div class="tot"><div class="tot-lbl">Ceremonia (${Math.round(pcts.c*100)}%)</div><div class="tot-val">${fmt(budC)}</div></div>`:''}
+    ${pcts.i>0?`<div class="tot"><div class="tot-lbl">Imagen (${Math.round(pcts.i*100)}%)</div><div class="tot-val">${fmt(budI)}</div></div>`:''}
+  </div>
+  <table>
+    <tr><th>Proveedor</th><th style="text-align:right">Monto asignado</th></tr>
+    ${pcts.r>0?`<tr><td colspan="2" class="sect">RECEPCIÓN</td></tr>${rowsRec(budR).map(r=>`<tr><td>${r.n}</td><td style="text-align:right">${fmt(r.asig)}</td></tr>`).join('')}`:''}
+    ${pcts.c>0&&cer.length?cer.map(ct=>{
+      const items=ct==='religiosa'?[{n:'Iglesia',p:.30},{n:'Auto novios',p:.18},{n:'Decoración iglesia',p:.14},{n:'Invitaciones',p:.18}]:ct==='civil'?[{n:'Municipalidad',p:.50},{n:'Auto novios',p:.30},{n:'Invitaciones',p:.20}]:[{n:'Pérgola/altar',p:.44},{n:'Sacerdote',p:.18},{n:'Municipalidad',p:.20},{n:'Invitaciones',p:.18}];
+      return `<tr><td colspan="2" class="sect">CEREMONIA — ${ct.toUpperCase()}</td></tr>${items.map(i=>`<tr><td>${i.n}</td><td style="text-align:right">${fmt(Math.round(budC*i.p))}</td></tr>`).join('')}`;
+    }).join(''):''}
+    ${pcts.i>0?`<tr><td colspan="2" class="sect">IMAGEN PERSONAL</td></tr>${PCT_IMG.map(i=>`<tr><td>${i.n}</td><td style="text-align:right">${fmt(Math.round(budI*i.pct))}</td></tr>`).join('')}`:''}
+  </table>
+  <div class="footer">Valores referenciales Lima 2026 · No incluyen IGV · No incluyen honorarios AP | Planner Coach</div>
+  </body></html>`;
+  abrirPDF(html, 'presupuesto');
+}
+
+function generarPDFProvs(){
+  const p = getP(); if(!p) return;
+  const cfg = p.provs_cfg||{};
+  const data = p.provs_data||{};
+  const provsCer = getProvsCeremonia(p);
+  const allProvs = [...PROVS_BASE,...provsCer.filter(pc=>!PROVS_BASE.includes(pc)),...(p.provs_custom||[]).map(c=>c.nombre)];
+  const activos = allProvs.filter(pv=>(cfg[pv]||'ap')!=='na');
+  let totTotal=0,totReserva=0;
+  activos.forEach(pv=>{const d=data[pv]||{};totTotal+=parseFloat(d.monto_total||0);totReserva+=parseFloat(d.monto_reserva||0);});
+
+  let html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <style>
+    body{font-family:'DM Sans',Arial,sans-serif;padding:32px;color:#1A1A1A;font-size:13px}
+    .logo{font-size:18px;letter-spacing:3px;font-weight:500;margin-bottom:4px}
+    .logo span{color:#B8A48A}
+    h1{font-size:22px;font-weight:400;margin:16px 0 4px;font-family:Georgia,serif}
+    .sub{color:#6B6560;font-size:12px;margin-bottom:20px}
+    table{width:100%;border-collapse:collapse;margin-bottom:20px}
+    th{text-align:left;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#A09890;padding:6px 8px;background:#F5F3EF}
+    td{padding:8px;border-bottom:1px solid #E8E4DC;font-size:13px;vertical-align:top}
+    .origen{font-size:11px;padding:1px 7px;border-radius:20px}
+    .or-ap{background:#FAF6F0;color:#8A7560}
+    .or-nov{background:#EAF0FE;color:#4070C8}
+    .totrow{background:#FAF6F0;font-weight:500}
+    .footer{margin-top:32px;padding-top:12px;border-top:1px solid #E8E4DC;font-size:11px;color:#A09890;text-align:center}
+    @media print{body{padding:16px}}
+  </style></head><body>
+  <div class="logo">AP <span>|</span> PLANNER COACH</div>
+  <h1>${p.novia||'Novia'} & ${p.novio||'Novio'}</h1>
+  <div class="sub">Lista de proveedores · ${new Date().toLocaleDateString('es-PE',{day:'2-digit',month:'long',year:'numeric'})}</div>
+  <table>
+    <tr><th>Proveedor</th><th>Empresa / Contacto</th><th>Origen</th><th style="text-align:right">Total</th><th style="text-align:right">Reserva</th><th style="text-align:right">Adeudado</th></tr>
+    ${activos.map(pv=>{
+      const d=data[pv]||{};
+      const origen=cfg[pv]||'ap';
+      const tot=parseFloat(d.monto_total||0);
+      const res=parseFloat(d.monto_reserva||0);
+      const ade=tot-res;
+      return `<tr>
+        <td><strong>${pv}</strong></td>
+        <td>${d.nombre||'—'}${d.contacto?`<br><span style="color:#6B6560;font-size:11px">${d.contacto}</span>`:''}</td>
+        <td><span class="origen ${origen==='novios'?'or-nov':'or-ap'}">${origen==='novios'?'Trae la novia':'AP'}</span></td>
+        <td style="text-align:right">${tot>0?fmt(tot):'—'}</td>
+        <td style="text-align:right;color:#4A9070">${res>0?fmt(res):'—'}</td>
+        <td style="text-align:right;color:${ade>0?'#C87840':'#4A9070'}">${tot>0?fmt(ade):'—'}</td>
+      </tr>`;
+    }).join('')}
+    ${totTotal>0?`<tr class="totrow">
+      <td colspan="3">TOTALES</td>
+      <td style="text-align:right">${fmt(totTotal)}</td>
+      <td style="text-align:right;color:#4A9070">${fmt(totReserva)}</td>
+      <td style="text-align:right;color:#C87840">${fmt(totTotal-totReserva)}</td>
+    </tr>`:''}
+  </table>
+  <div class="footer">AP | Planner Coach · Lima · ${new Date().getFullYear()}</div>
+  </body></html>`;
+  abrirPDF(html, 'proveedores');
+}
+
+function generarPDFGestion(){
+  const p = getP(); if(!p) return;
+  const cfg = p.provs_cfg||{};
+  const ts = p.tareas_state||{};
+  const data = p.provs_data||{};
+  const fboda = p.fecha_boda?new Date(p.fecha_boda+'T12:00:00'):null;
+
+  let tareas = TAREAS.filter(t=>{
+    const s=ts[t.id]||{};
+    if((s.estado||'pendiente')==='na') return false;
+    const provCfg=cfg[t.prov];
+    if(provCfg==='na') return false;
+    if(provCfg==='novios') return t.fase==='coordinacion';
+    return true;
+  });
+
+  function getFechaSug(t){
+    if(!fboda) return null;
+    const d=new Date(fboda); d.setDate(d.getDate()+t.diasRef);
+    return d;
+  }
+
+  tareas.sort((a,b)=>{
+    const sa=ts[a.id]||{}, sb=ts[b.id]||{};
+    const fa=sa.fecha||(getFechaSug(a)?getFechaSug(a).toISOString().split('T')[0]:'9999');
+    const fb2=sb.fecha||(getFechaSug(b)?getFechaSug(b).toISOString().split('T')[0]:'9999');
+    if(fa<fb2) return -1; if(fa>fb2) return 1;
+    return (PROV_PRIORIDAD.indexOf(a.prov)||99)-(PROV_PRIORIDAD.indexOf(b.prov)||99);
+  });
+
+  const wn = waName(p);
+
+  let html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <style>
+    body{font-family:'DM Sans',Arial,sans-serif;padding:32px;color:#1A1A1A;font-size:12px}
+    .logo{font-size:18px;letter-spacing:3px;font-weight:500;margin-bottom:4px}
+    .logo span{color:#B8A48A}
+    h1{font-size:22px;font-weight:400;margin:16px 0 4px;font-family:Georgia,serif}
+    .sub{color:#6B6560;font-size:12px;margin-bottom:20px}
+    table{width:100%;border-collapse:collapse}
+    th{text-align:left;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#A09890;padding:6px 8px;background:#F5F3EF}
+    td{padding:7px 8px;border-bottom:1px solid #E8E4DC;font-size:12px;vertical-align:top}
+    .done{color:#4A9070}
+    .pend{color:#C87840}
+    .footer{margin-top:32px;padding-top:12px;border-top:1px solid #E8E4DC;font-size:11px;color:#A09890;text-align:center}
+    @media print{body{padding:16px}}
+  </style></head><body>
+  <div class="logo">AP <span>|</span> PLANNER COACH</div>
+  <h1>${p.novia||'Novia'} & ${p.novio||'Novio'}</h1>
+  <div class="sub">Plan de gestión · Boda: ${p.fecha_boda?fmtDate(p.fecha_boda):'Por definir'} · Generado: ${new Date().toLocaleDateString('es-PE',{day:'2-digit',month:'long',year:'numeric'})}</div>
+  <table>
+    <tr><th>Tarea</th><th>Proveedor</th><th>Fecha</th><th>Responsable</th><th>Estado</th></tr>
+    ${tareas.map(t=>{
+      const s=ts[t.id]||{};
+      const estado=s.estado||'pendiente';
+      const sug=getFechaSug(t);
+      const fecha=s.fecha?fmtDate(s.fecha):(sug?sug.toLocaleDateString('es-PE',{day:'2-digit',month:'short'}):'—');
+      const provNombre=(data[t.prov]?.nombre)||'';
+      const q=(s.quien||t.quien).map(r=>r==='wa'?wn:r==='wp'?'Alex':'Novios').join(', ');
+      return `<tr>
+        <td>${t.n}</td>
+        <td>${t.prov}${provNombre?`<br><span style="color:#B8A48A;font-size:11px">${provNombre}</span>`:''}</td>
+        <td style="white-space:nowrap">${fecha}</td>
+        <td>${q}</td>
+        <td class="${estado==='done'?'done':'pend'}">${estado==='done'?'✓ Realizado':'Pendiente'}</td>
+      </tr>`;
+    }).join('')}
+  </table>
+  <div class="footer">AP | Planner Coach · Lima · ${new Date().getFullYear()}</div>
+  </body></html>`;
+  abrirPDF(html, 'gestion');
+}
+
+function abrirPDF(html, tipo){
+  const win = window.open('','_blank');
+  win.document.write(html);
+  win.document.close();
+  setTimeout(()=>win.print(), 800);
+}
+
+</script>
+</body>
+</html>
