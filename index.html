@@ -404,6 +404,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 
 <script>
 let syncOnline = false;
+let userActivityTs = 0; // timestamp of last user interaction
 
 /* ============================================================
    CONSTANTES Y DATOS BASE
@@ -721,7 +722,20 @@ let busqueda = '';
 function save(){ localStorage.setItem('ap_crm3', JSON.stringify(parejas)); }
 function saveProvs(){ localStorage.setItem('ap_provs3', JSON.stringify(proveedoresDB)); }
 function getP(){ return parejas.find(p=>p.id===activaId); }
-function waName(p){ return WA[p?.wa_asignada]||p?.wa_asignada||'WA'; }
+function waName(p){
+  if(!p?.wa_asignada) return 'WA';
+  if(p.wa_asignada==='andrea') return 'Andrea';
+  if(p.wa_asignada==='claudia') return 'Claudia';
+  if(p.wa_asignada==='otra') return p.wa_nombre||'WA';
+  return p.wa_asignada;
+}
+function waTel(p){
+  if(!p?.wa_asignada) return '';
+  if(p.wa_asignada==='andrea') return '991 386 072';
+  if(p.wa_asignada==='claudia') return '992 078 448';
+  if(p.wa_asignada==='otra') return p.wa_tel||'';
+  return '';
+}
 function fmt(n){ return 'S/ '+parseFloat(n||0).toLocaleString('es-PE',{minimumFractionDigits:0,maximumFractionDigits:0}); }
 function fmtDate(d){ if(!d) return '—'; try{ const dt=new Date(d+'T12:00:00'); return dt.toLocaleDateString('es-PE',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){return d;} }
 function pad2(n){ return String(n).padStart(2,'0'); }
@@ -802,6 +816,7 @@ function renderMain(){
       {id:'gestion',label:'Gestión'},
       {id:'docs',   label:'Documentación'},
       {id:'fotos',  label:'Fotos'},
+      {id:'timing', label:'Timing'},
     ]:[]),
   ];
   if(!tabs.find(t=>t.id===activeTab)) activeTab='datos';
@@ -840,6 +855,7 @@ function renderMain(){
       ${hasProd&&!isSimple?renderTabGestion(p):''}
       ${hasProd&&!isSimple?renderTabDocs(p):''}
       ${hasProd&&!isSimple?renderTabFotos(p):''}
+      ${hasProd&&!isSimple?renderTabTiming(p):''}
     </div>
   </div>`;
 }
@@ -927,22 +943,30 @@ function renderTabDatos(p){
   <div class="sec">
     <div class="sec-hdr" onclick="toggleSec(this)"><span class="sec-icon">◆</span><h3>Agendar cita de diagnóstico</h3></div>
     <div class="sec-body">
-      ${p.cita_fecha?`<div class="cita-card"><h4>Cita agendada</h4>
+      ${p.cita_fecha&&!p._editandoCita?`
+      <div class="cita-card"><h4>Cita agendada</h4>
         <div style="font-size:13px;color:var(--text-sec)">${fmtDate(p.cita_fecha)} ${p.cita_hora?'· '+p.cita_hora:''} · ${p.cita_modalidad||'Presencial'} · <strong>${p.cita_pagada?'Pagada — S/ 150':'Gratuita'}</strong></div>
+        ${p.cita_notas?`<div style="font-size:12px;color:var(--text-muted);margin-top:4px;font-style:italic">${p.cita_notas}</div>`:''}
+        <button class="btn-s" style="font-size:11px;padding:3px 10px;margin-top:8px" onclick="editarCita()">✏️ Editar cita</button>
       </div>`:`<div class="fg" style="margin-bottom:10px">
-        <div class="field"><label>Fecha</label><input type="date" id="cita-f"></div>
-        <div class="field"><label>Hora</label><input type="time" id="cita-h"></div>
+        <div class="field"><label>Fecha</label><input type="date" id="cita-f" value="${p.cita_fecha||''}"></div>
+        <div class="field"><label>Hora</label><input type="time" id="cita-h" value="${p.cita_hora||''}"></div>
         <div class="field"><label>Modalidad</label><select id="cita-m">
-          <option value="Presencial">Presencial</option>
-          <option value="Virtual">Virtual (Zoom/Meet)</option>
+          <option value="Presencial" ${(p.cita_modalidad||'Presencial')==='Presencial'?'selected':''}>Presencial</option>
+          <option value="Virtual" ${p.cita_modalidad==='Virtual'?'selected':''}>Virtual (Zoom/Meet)</option>
         </select></div>
         <div class="field"><label>Tipo de cita</label><select id="cita-tipo">
-          <option value="gratuita">Gratuita</option>
-          <option value="pagada">Pagada — S/ 150</option>
+          <option value="gratuita" ${!p.cita_pagada?'selected':''}>Gratuita</option>
+          <option value="pagada" ${p.cita_pagada?'selected':''}>Pagada — S/ 150</option>
         </select></div>
-        <div class="field" style="grid-column:1/-1"><label>Notas para Alex</label><input id="cita-n" placeholder="Algo importante antes de la cita..."></div>
+        <div class="field" style="grid-column:1/-1"><label>Notas para Alex</label>
+          <input id="cita-n" value="${p.cita_notas||''}" placeholder="Algo importante antes de la cita...">
+        </div>
       </div>
-      <button class="btn-p" onclick="agendarCita()">📅 Agendar en Google Calendar</button>`}
+      <div style="display:flex;gap:8px">
+        <button class="btn-p" onclick="agendarCita()">📅 Agendar en Google Calendar</button>
+        ${p._editandoCita?`<button class="btn-s" onclick="cancelarEditCita()">Cancelar</button>`:''}
+      </div>`}
     </div>
   </div>`:''}
   <div class="act-bar">
@@ -1116,9 +1140,14 @@ function renderTabContrato(p){
       <div class="field"><label>Fecha firma</label><input type="date" value="${p.fecha_firma||''}" onchange="uf('fecha_firma',this.value)"></div>
       <div class="field"><label>WA asignada</label><select onchange="updateWA(this.value)">
         <option value="" ${!p.wa_asignada?'selected':''}>Sin asignar</option>
-        <option value="andrea" ${p.wa_asignada==='andrea'?'selected':''}>Andrea</option>
-        <option value="claudia" ${p.wa_asignada==='claudia'?'selected':''}>Claudia</option>
+        <option value="andrea" ${p.wa_asignada==='andrea'?'selected':''}>Andrea — 991 386 072</option>
+        <option value="claudia" ${p.wa_asignada==='claudia'?'selected':''}>Claudia — 992 078 448</option>
+        <option value="otra" ${p.wa_asignada==='otra'?'selected':''}>Otra...</option>
       </select></div>
+      ${p.wa_asignada==='otra'?`
+      <div class="field"><label>Nombre de la WA</label><input value="${p.wa_nombre||''}" onchange="uf('wa_nombre',this.value)" placeholder="Nombre completo"></div>
+      <div class="field"><label>Teléfono de la WA</label><input value="${p.wa_tel||''}" onchange="uf('wa_tel',this.value)" placeholder="9XX XXX XXX"></div>
+      `:''}
     </div></div>
   </div>
   <!-- Movilidad -->
@@ -1683,10 +1712,26 @@ function marcarPerdido(){
   save(); renderSB(); renderMain();
 }
 
-function confirmarEliminar(){
+async function confirmarEliminar(){
   const p=getP(); if(!p)return;
-  if(!confirm(`¿Eliminar la ficha de ${p.novia||'esta pareja'}? Esta acción no se puede deshacer.`)) return;
-  parejas=parejas.filter(x=>x.id!==p.id); activaId=null; save(); renderSB(); renderMain();
+  if(!confirm('Eliminar la ficha de '+(p.novia||'esta pareja')+'? Esta accion no se puede deshacer.')) return;
+  const idElim = p.id;
+  // 1. Track deleted ID locally
+  const deletedIds = JSON.parse(localStorage.getItem('ap_deleted_ids')||'[]');
+  if(!deletedIds.includes(idElim)) deletedIds.push(idElim);
+  localStorage.setItem('ap_deleted_ids', JSON.stringify(deletedIds));
+  // 2. Remove from local array immediately
+  parejas = parejas.filter(x=>x.id!==idElim);
+  activaId = null;
+  localStorage.setItem('ap_crm3', JSON.stringify(parejas));
+  renderSB(); renderMain();
+  // 3. Tell server to delete this ID permanently
+  try {
+    await gasCall({action:'deletePareja', id:idElim});
+    console.log('Eliminada del servidor:', idElim);
+  } catch(e) {
+    console.warn('Delete server failed:', e.message);
+  }
 }
 
 /* PROVEEDORES */
@@ -1777,6 +1822,18 @@ function addGuiaItem(){
 /* ============================================================
    CALENDARIO
    ============================================================ */
+function editarCita(){
+  const p=getP(); if(!p)return;
+  p._editandoCita=true;
+  renderMain();
+}
+
+function cancelarEditCita(){
+  const p=getP(); if(!p)return;
+  p._editandoCita=false;
+  renderMain();
+}
+
 function agendarCita(){
   const f=document.getElementById('cita-f')?.value;
   const h=document.getElementById('cita-h')?.value;
@@ -1788,7 +1845,8 @@ function agendarCita(){
   p.cita_fecha=f; p.cita_hora=h; p.cita_modalidad=m;
   p.cita_pagada=tipo==='pagada';
   p.cita_notas=n;
-  p.etapa='cita'; activeEtapa='cita';
+  p._editandoCita=false;
+  if(p.etapa==='lead'){ p.etapa='cita'; activeEtapa='cita'; }
   save();
   const title=`Cita Diagnóstico — ${p.novia||'Novia'} & ${p.novio||'Novio'}${p.cita_pagada?' (pagada S/150)':''}`;
   const details=`Vendedora: ${p.vendedor||vendedor}
@@ -1974,17 +2032,56 @@ function crearPareja(){
 /* ============================================================
    INIT
    ============================================================ */
-if(!parejas.length){
-  parejas=[
+const DEMO_PAREJAS = [
     {id:'p1',novia:'Sofía Medrano',novio:'Diego Villanueva',cel_novia:'+51 987 654 321',fecha_boda:'2026-11-15',tipo_evento:'boda',tipo_ceremonia:['religiosa','civil'],cer_donde:'iglesia',cer_ap_gestiona:true,cer_mismo_dia:true,invitados:150,presupuesto:95000,origen_cta:'BODA',etapa:'produccion',wa_asignada:'andrea',paquete:'Wedding Total',precio_final:8900,pct_adelanto:50,adelanto_pagado:true,cita_pagada:true,seguimientos:[],contactos_lead:[],documentos:DOCS_BASE.map((d,i)=>({...d,generado:i<3,entregado:i<2})),provs_cfg:{},provs_data:{Fotografía:{nombre:'Estudio Lumière',contacto:'+51 999 111 222',estrellas:5,resena:'Excelente trabajo, puntual y muy profesional.'}},tareas_state:{},fecha_firma:'2026-03-01'},
     {id:'p2',novia:'Valeria Torres',novio:'Andrés Quispe',cel_novia:'+51 976 543 210',fecha_boda:'2026-09-20',tipo_evento:'boda',tipo_ceremonia:['religiosa'],cer_donde:'iglesia',invitados:120,presupuesto:70000,origen_cta:'QUIERO',etapa:'negociacion',wa_asignada:'claudia',seguimientos:[{id:1,fecha:'2026-06-01',nota:'Muy interesados. Comparan con otro planner.',estado:'interesado'}],contactos_lead:[{id:1,fecha:'2026-05-28',canal:'whatsapp',nota:'Primer mensaje por Instagram. Pide info de paquetes.'},{id:2,fecha:'2026-05-30',canal:'call',nota:'Llamada de 20 min. Fecha definida, presupuesto flexible.'}]},
     {id:'p3',novia:'Camila Rivas',novio:'',cel_novia:'+51 965 432 100',fecha_boda:'',tipo_evento:'boda',tipo_ceremonia:[],invitados:80,presupuesto:45000,etapa:'lead',seguimientos:[],contactos_lead:[{id:1,fecha:'2026-06-10',canal:'whatsapp',nota:'Escribió por el story. Quiere info de precios.'}],vendedor:'Camila'},
   ];
-  save();
-}
 
-renderSB();
-renderMain();
+let _firstSyncDone = false;
+
+// Track user activity to pause sync re-renders
+document.addEventListener('mousedown', ()=>{ userActivityTs = Date.now(); });
+document.addEventListener('keydown', ()=>{ userActivityTs = Date.now(); });
+document.addEventListener('focus', ()=>{ userActivityTs = Date.now(); }, true);
+
+async function initApp(){
+  // Try loading from server FIRST before deciding whether to seed demo data
+  try {
+    const r = await gasCall({action:'getParejas'});
+    if(r && r.data){
+      const remote = JSON.parse(r.data);
+      if(remote.length > 0){
+        // Merge remote into local (local may have real unsaved data too)
+        const localMap = {};
+        parejas.forEach(p => localMap[p.id] = p);
+        remote.forEach(rp => {
+          const lp = localMap[rp.id];
+          if(!lp){ parejas.push(rp); }
+          else {
+            const remoteTs = rp._localTs || '2000-01-01';
+            const localTs  = lp._localTs  || '2099-01-01';
+            if(remoteTs > localTs) Object.assign(lp, rp);
+          }
+        });
+        localStorage.setItem('ap_crm3', JSON.stringify(parejas));
+      }
+      syncOnline = true;
+    }
+  } catch(e) {
+    console.warn('Initial load failed:', e.message);
+  }
+
+  // Only seed demo data if STILL nothing exists locally or remotely
+  if(!parejas.length){
+    parejas = JSON.parse(JSON.stringify(DEMO_PAREJAS));
+    save();
+  }
+
+  renderSB();
+  renderMain();
+  startAutoSync();
+}
 
 
 function mostrarDetalle(btn){ alert(btn.getAttribute("data-detalle")); }
@@ -2000,6 +2097,18 @@ let lastSyncTime = null;
 async function gasCall(params) {
   const url = GAS_URL + '?' + Object.entries(params).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
   const r = await fetch(url);
+  return await r.json();
+}
+
+// For data-heavy calls (large JSON payloads), use POST with form-encoded body
+// to avoid URL length limits on GET requests.
+async function gasCallPost(params) {
+  const body = Object.entries(params).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+  const r = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: body
+  });
   return await r.json();
 }
 
@@ -2043,8 +2152,12 @@ async function syncLoad() {
     lastSyncTime = new Date();
     syncOnline = true;
     updateSyncStatus(true);
-    renderSB();
-    if(activaId) renderMain();
+    // Only re-render if user hasn't interacted in the last 5 seconds
+    const idleMs = Date.now() - userActivityTs;
+    if(idleMs > 5000){
+      renderSB();
+      renderMain();
+    }
   } catch(e) {
     console.warn('Sync load:', e.message);
     if(!syncOnline) updateSyncStatus(false);
@@ -2053,14 +2166,31 @@ async function syncLoad() {
 
 async function syncSave() {
   try {
-    await gasCall({action:'saveParejas', data:JSON.stringify(parejas)});
-    await gasCall({action:'saveProveedores', data:JSON.stringify(proveedoresDB)});
+    // Send full local parejas array - server merges by id + timestamp
+    const r = await gasCallPost({action:'mergeParejas', data:JSON.stringify(parejas)});
+    if(r && r.data){
+      const merged = JSON.parse(r.data);
+      // Adopt merged result locally too (includes other users' new parejas)
+      const localMap = {};
+      parejas.forEach(p=>localMap[p.id]=p);
+      merged.forEach(mp=>{
+        if(!localMap[mp.id]){
+          parejas.push(mp);
+        } else {
+          const exTs = localMap[mp.id]._localTs||'2000-01-01';
+          const inTs = mp._localTs||'2000-01-01';
+          if(inTs > exTs) Object.assign(localMap[mp.id], mp);
+        }
+      });
+      localStorage.setItem('ap_crm3', JSON.stringify(parejas));
+    }
+    await gasCallPost({action:'saveProveedores', data:JSON.stringify(proveedoresDB)});
     lastSyncTime = new Date();
     syncOnline = true;
     updateSyncStatus(true);
+    renderSB();
   } catch(e) {
     console.warn('Sync save:', e.message);
-    // Guardar local igual, no mostrar error
   }
 }
 
@@ -2081,10 +2211,9 @@ function updateSyncStatus(ok) {
 function startAutoSync() {
   syncLoad();
   if(syncInterval) clearInterval(syncInterval);
-  // Sync cada 60 segundos en lugar de 30
   syncInterval = setInterval(()=>{
     if(document.visibilityState === 'visible') syncLoad();
-  }, 60000);
+  }, 15000);
 }
 
 /* Override save para que también guarde en Google */
@@ -2120,8 +2249,6 @@ function connectGCal() {
   });
 }
 
-// Auto-start sync on load
-startAutoSync();
 
 /* ============================================================
    GENERACIÓN DE PDFs
@@ -2326,6 +2453,514 @@ function abrirPDF(html, tipo){
   setTimeout(()=>win.print(), 800);
 }
 
+
+/* ============================================================
+   TAB TIMING
+   ============================================================ */
+function renderTabTiming(p){
+  const t = p.timing || {};
+  const anclas = t.anclas || {};
+  const secciones = t.secciones || null;
+
+  if(!anclas.maquillaje && !anclas.ceremonia){
+    return renderTimingSetup(p);
+  }
+  return renderTimingEditor(p);
+}
+
+function renderTimingSetup(p){
+  const t = p.timing || {};
+  const a = t.anclas || {};
+  return `<div class="tc ${activeTab==='timing'?'act':''}" data-tab="timing">
+  <div class="sec">
+    <div class="sec-hdr"><span class="sec-icon">◆</span><h3>Configurar anclas de tiempo</h3></div>
+    <div class="sec-body">
+      <p style="font-size:12px;color:var(--text-sec);margin-bottom:14px">Ingresá las 4 anclas para generar el timing automáticamente.</p>
+      <div class="fg">
+        <div class="field"><label>Inicio maquillaje novia</label><input type="time" id="anc-maq" value="${a.maquillaje||''}"></div>
+        <div class="field"><label>Inicio ceremonia</label><input type="time" id="anc-cer" value="${a.ceremonia||''}"></div>
+        <div class="field"><label>Inicio recepción</label><input type="time" id="anc-rec" value="${a.recepcion||''}"></div>
+        <div class="field"><label>Cierre del evento</label><input type="time" id="anc-cie" value="${a.cierre||''}"></div>
+      </div>
+      <button class="btn-p" style="margin-top:14px" onclick="generarTiming()">Generar timing automáticamente →</button>
+    </div>
+  </div>
+  </div>`;
+}
+
+function fmt12(hhmm){
+  if(!hhmm) return '';
+  const parts = hhmm.split(':');
+  let h = parseInt(parts[0]);
+  const m = parts[1]||'00';
+  const ampm = h >= 12 ? 'pm' : 'am';
+  if(h > 12) h -= 12;
+  if(h === 0) h = 12;
+  return h + ':' + m + ' ' + ampm;
+}
+
+function sumarMin(hhmm, mins){
+  if(!hhmm) return '';
+  const parts = hhmm.split(':');
+  let total = parseInt(parts[0])*60 + parseInt(parts[1]) + mins;
+  if(total < 0) total += 24*60;
+  if(total >= 24*60) total -= 24*60;
+  const h = Math.floor(total/60);
+  const m = total % 60;
+  return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+}
+
+function hhmm24(hhmm){
+  return hhmm||'00:00';
+}
+
+function generarTiming(){
+  const p = getP(); if(!p) return;
+  const maq = document.getElementById('anc-maq').value;
+  const cer = document.getElementById('anc-cer').value;
+  const rec = document.getElementById('anc-rec').value;
+  const cie = document.getElementById('anc-cie').value;
+  if(!maq||!cer||!rec||!cie){ alert('Completá las 4 anclas antes de continuar'); return; }
+
+  const cfg = p.provs_cfg||{};
+  const data = p.provs_data||{};
+  const cerTipos = Array.isArray(p.tipo_ceremonia)?p.tipo_ceremonia:[];
+
+  function provsList(){
+    const provsCer = getProvsCeremonia(p);
+    const all = [...PROVS_BASE,...provsCer.filter(pc=>!PROVS_BASE.includes(pc)),...(p.provs_custom||[]).map(c=>c.nombre)];
+    return all.filter(pv=>(cfg[pv]||'ap')!=='na').map(pv=>({
+      nombre: pv,
+      empresa: (data[pv]||{}).nombre||'',
+      tel: ((data[pv]||{}).contacto||'').replace(/\+51\s?/g,'').replace(/^\+\d{2}\s?/,''),
+    }));
+  }
+
+  function fila(hora, actividad, provNombre, tel, obs){
+    return {id:'f_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), hora, actividad, provNombre, tel, obs};
+  }
+
+  function filasEach30(desde, hasta, actividadesPuntuales){
+    const filas = [];
+    let cur = desde;
+    const limite = hasta;
+    const maxIter = 60;
+    let iter = 0;
+    while(true){
+      iter++;
+      if(iter > maxIter) break;
+      const curTotal = parseInt(cur.split(':')[0])*60 + parseInt(cur.split(':')[1]);
+      let limTotal = parseInt(limite.split(':')[0])*60 + parseInt(limite.split(':')[1]);
+      if(limTotal < curTotal) limTotal += 24*60;
+      if(curTotal > limTotal) break;
+      const puntual = actividadesPuntuales.find(a=>a.hora===cur);
+      if(puntual){
+        filas.push(fila(cur, puntual.act, puntual.prov||'', puntual.tel||'', puntual.obs||''));
+      } else {
+        filas.push(fila(cur, '', '', '', ''));
+      }
+      cur = sumarMin(cur, 30);
+      const newTotal = parseInt(cur.split(':')[0])*60 + parseInt(cur.split(':')[1]);
+      let newLim = parseInt(limite.split(':')[0])*60 + parseInt(limite.split(':')[1]);
+      if(newLim < curTotal) newLim += 24*60;
+      if(newTotal > newLim + 5) break;
+    }
+    return filas;
+  }
+
+  const salNovia = sumarMin(cer, -60);
+  const waLlega = sumarMin(maq, -30);
+  const finCer = sumarMin(cer, 60);
+  const fotosCasados = rec;
+  const saliNovios = sumarMin(rec, 60);
+
+  const provs = provsList();
+  function findProv(rubro){
+    const p2 = provs.find(p=>p.nombre.toLowerCase().includes(rubro.toLowerCase()));
+    return p2 ? {nombre:p2.empresa||p2.nombre, tel:p2.tel} : {nombre:'', tel:''};
+  }
+  const maq_prov = findProv('maquillaje');
+  const foto_prov = findProv('fotograf');
+  const auto_prov = findProv('auto');
+  const dj_prov = findProv('dj');
+  const cat_prov = findProv('catering');
+  const hl_prov = findProv('hora loca');
+  const wa_info = {nombre: 'WA ' + waName(p), tel:''};
+
+  const seccionesBase = [];
+
+  seccionesBase.push({
+    id:'prep_novia',
+    label:'Preparación — Novia',
+    color:'#B8A48A',
+    activo: true,
+    filas: filasEach30(waLlega, salNovia, [
+      {hora:waLlega, act:'Llega WA al lugar de preparación', prov:wa_info.nombre, tel:wa_info.tel, obs:''},
+      {hora:maq, act:'Inicio maquillaje y peinado', prov:maq_prov.nombre, tel:maq_prov.tel, obs:''},
+      {hora:sumarMin(salNovia,-30), act:'Fotos de batas · vestido · accesorios', prov:foto_prov.nombre, tel:foto_prov.tel, obs:'Zapatos · aros · velo · invitación'},
+      {hora:salNovia, act:'Novia se cambia · fotos novia sola', prov:foto_prov.nombre, tel:foto_prov.tel, obs:'WP acompaña el cambio'},
+    ])
+  });
+
+  seccionesBase.push({
+    id:'prep_novio',
+    label:'Preparación — Novio',
+    color:'#B8A48A',
+    activo: true,
+    filas: [
+      fila(maq, 'Llega boutonnière al cuarto del novio', '', '', ''),
+      fila(sumarMin(cer,-60), 'Novio se cambia · fotos novio solo', foto_prov.nombre, foto_prov.tel, 'Fotos solo · con familia'),
+      fila(sumarMin(cer,-30), 'Novio sale hacia la ceremonia', auto_prov.nombre, auto_prov.tel, 'Sale antes que la novia · recibe invitados'),
+    ]
+  });
+
+  if(cerTipos.includes('religiosa')){
+    const puntCer = [
+      {hora:sumarMin(cer,-30), act:'Llega coro · prueba de sonido', prov:'', tel:'', obs:'Confirmar canción antes del ingreso novia'},
+      {hora:salNovia, act:'Novia espera en auto', prov:auto_prov.nombre, tel:auto_prov.tel, obs:''},
+      {hora:cer, act:'Ingreso novia con acompañante', prov:wa_info.nombre, tel:wa_info.tel, obs:'WP coordina ingreso'},
+      {hora:finCer, act:'Fotos en altar · salida novios', prov:foto_prov.nombre, tel:foto_prov.tel, obs:'Novios salen primero'},
+    ];
+    seccionesBase.push({
+      id:'cer_religiosa',
+      label:'Ceremonia religiosa',
+      color:'#8A7560',
+      activo: true,
+      filas: filasEach30(sumarMin(cer,-30), finCer, puntCer)
+    });
+  }
+
+  if(cerTipos.includes('civil')){
+    seccionesBase.push({
+      id:'cer_civil',
+      label:'Ceremonia civil',
+      color:'#8A7560',
+      activo: true,
+      filas:[
+        fila(cer, 'Inicio ceremonia civil', '', '', ''),
+        fila(sumarMin(cer,30), 'Firma de actas · fotos con testigos', foto_prov.nombre, foto_prov.tel, ''),
+      ]
+    });
+  }
+
+  const diffCoctel = (parseInt(rec.split(':')[0])*60+parseInt(rec.split(':')[1])) - (parseInt(finCer.split(':')[0])*60+parseInt(finCer.split(':')[1]));
+  if(diffCoctel > 0){
+    const puntCoc = [
+      {hora:finCer, act:'Invitados se trasladan al local', prov:'', tel:'', obs:''},
+      {hora:finCer, act:'Sesión fotos recién casados', prov:foto_prov.nombre, tel:foto_prov.tel, obs:'Solo novios · exteriores'},
+      {hora:sumarMin(rec,-30), act:'Novios al cuarto · descanso y ensayo vals', prov:wa_info.nombre, tel:wa_info.tel, obs:'Quitar velo · subir cola'},
+    ];
+    seccionesBase.push({
+      id:'coctel',
+      label:'Cóctel',
+      color:'#B8A48A',
+      activo: true,
+      filas: filasEach30(finCer, sumarMin(rec,-30), puntCoc)
+    });
+  }
+
+  const puntRec = [
+    {hora:rec, act:'Ingreso novios · vals y baile', prov:dj_prov.nombre, tel:dj_prov.tel, obs:''},
+    {hora:sumarMin(rec,30), act:'Cena buffet', prov:cat_prov.nombre, tel:cat_prov.tel, obs:''},
+    {hora:sumarMin(rec,90), act:'Apertura de fiesta', prov:dj_prov.nombre, tel:dj_prov.tel, obs:''},
+    {hora:sumarMin(rec,165), act:'Bouquet toss', prov:dj_prov.nombre, tel:dj_prov.tel, obs:''},
+    {hora:sumarMin(rec,180), act:'Hora loca', prov:hl_prov.nombre, tel:hl_prov.tel, obs:''},
+    {hora:sumarMin(cie,-60), act:'La Bajona', prov:cat_prov.nombre, tel:cat_prov.tel, obs:'Burgers · pizzas · 1 hora antes del cierre'},
+  ];
+  seccionesBase.push({
+    id:'recepcion',
+    label:'Recepción',
+    color:'#8A7560',
+    activo: true,
+    filas: filasEach30(rec, cie, puntRec)
+  });
+
+  seccionesBase.push({
+    id:'cierre',
+    label:'Cierre',
+    color:'#6B6560',
+    activo: true,
+    filas:[
+      fila(cie, 'Guardar sobrantes en táppers y licores', wa_info.nombre, wa_info.tel, 'Coordinar con familia novios'),
+      fila(cie, 'Novios salen a hotel noche de bodas', '', '', ''),
+      fila(sumarMin(cie,30), 'WA cierra coordinación con catering y local', wa_info.nombre, wa_info.tel, 'Verificar guía de evento'),
+    ]
+  });
+
+  if(!p.timing) p.timing = {};
+  p.timing.anclas = {maquillaje:maq, ceremonia:cer, recepcion:rec, cierre:cie};
+  p.timing.secciones = seccionesBase;
+  p._localTs = new Date().toISOString();
+  save();
+  renderMain();
+}
+
+function renderTimingEditor(p){
+  const t = p.timing||{};
+  const a = t.anclas||{};
+  const secciones = t.secciones||[];
+  const cfg = p.provs_cfg||{};
+  const data = p.provs_data||{};
+
+  const provsCer = getProvsCeremonia(p);
+  const allProvs = [...PROVS_BASE,...provsCer.filter(pc=>!PROVS_BASE.includes(pc)),...(p.provs_custom||[]).map(c=>c.nombre)];
+  const provsActivos = [{nombre:'', empresa:'', tel:''},
+    {nombre:'Alex Petricek', empresa:'Alex Petricek', tel:'920 521 924'},
+    ...(p.wa_asignada ? [{nombre:waName(p), empresa:waName(p), tel:waTel(p)}] : []),
+    ...allProvs.filter(pv=>(cfg[pv]||'ap')!=='na').map(pv=>({
+      nombre: pv,
+      empresa: (data[pv]||{}).nombre||'',
+      tel: ((data[pv]||{}).contacto||'').replace(/[+]51 ?/g,'').replace(/^[+][0-9]{2} ?/,''),
+    }))
+  ];
+
+  function provOpts(selVal){
+    return provsActivos.map(pv=>`<option value="${pv.nombre}" data-tel="${pv.tel}" ${selVal===pv.nombre?'selected':''}>${pv.empresa||pv.nombre}</option>`).join('');
+  }
+
+  function filaHtml(fila, secIdx, filaIdx, total){
+    return `<tr style="border-bottom:0.5px solid #E8E4DC;${filaIdx%2===0?'':'background:#FAF8F5'}">
+      <td style="padding:4px 6px;border-right:0.5px solid #D8D0C8;white-space:nowrap">
+        <input type="time" value="${fila.hora||''}" style="font-size:11px;border:none;background:none;width:80px;font-weight:500;color:var(--text);font-family:inherit;outline:none" onchange="updateFilaTiming(${secIdx},${filaIdx},'hora',this.value)">
+      </td>
+      <td style="padding:4px 6px;border-right:0.5px solid #D8D0C8">
+        <input type="text" value="${fila.actividad||''}" placeholder="Actividad..." style="font-size:11px;border:none;background:none;width:100%;font-family:inherit;outline:none;color:var(--text)" onchange="updateFilaTiming(${secIdx},${filaIdx},'actividad',this.value)">
+      </td>
+      <td style="padding:4px 6px;border-right:0.5px solid #D8D0C8;min-width:120px">
+        <select style="font-size:11px;border:none;background:none;width:100%;font-family:inherit;outline:none;color:var(--text);cursor:pointer" onchange="selectProvTiming(${secIdx},${filaIdx},this)">
+          ${provOpts(fila.provNombre)}
+          <option value="__manual__" ${!provsActivos.find(p=>p.nombre===fila.provNombre)&&fila.provNombre?'selected':''}>Escribir manual...</option>
+        </select>
+        ${(!provsActivos.find(pr=>pr.nombre===fila.provNombre)&&fila.provNombre)||fila._manual?`<input type="text" value="${fila.provNombre||''}" placeholder="Nombre proveedor" style="font-size:11px;border:none;border-top:0.5px solid #E8E4DC;background:none;width:100%;font-family:inherit;outline:none;color:var(--text);margin-top:2px" onchange="updateFilaTiming(${secIdx},${filaIdx},'provNombre',this.value)">`:'' }
+      </td>
+      <td style="padding:4px 6px;border-right:0.5px solid #D8D0C8;white-space:nowrap">
+        <input type="text" value="${fila.tel||''}" placeholder="9XX XXX XXX" style="font-size:11px;border:none;background:none;width:90px;font-family:inherit;outline:none;color:var(--text-sec)" onchange="updateFilaTiming(${secIdx},${filaIdx},'tel',this.value)">
+      </td>
+      <td style="padding:4px 6px;border-right:0.5px solid #D8D0C8">
+        <input type="text" value="${fila.obs||''}" placeholder="Observaciones..." style="font-size:11px;border:none;background:none;width:100%;font-family:inherit;outline:none;color:var(--text-sec)" onchange="updateFilaTiming(${secIdx},${filaIdx},'obs',this.value)">
+      </td>
+      <td style="padding:4px 6px;white-space:nowrap">
+        <div style="display:flex;gap:3px">
+          ${filaIdx>0?`<button onclick="moverFila(${secIdx},${filaIdx},-1)" style="font-size:10px;padding:1px 5px;border:1px solid var(--border);border-radius:3px;background:none;cursor:pointer;font-family:inherit">↑</button>`:'<span style="width:24px"></span>'}
+          ${filaIdx<total-1?`<button onclick="moverFila(${secIdx},${filaIdx},1)" style="font-size:10px;padding:1px 5px;border:1px solid var(--border);border-radius:3px;background:none;cursor:pointer;font-family:inherit">↓</button>`:'<span style="width:24px"></span>'}
+          <button onclick="eliminarFila(${secIdx},${filaIdx})" style="font-size:10px;padding:1px 5px;border:1px solid var(--danger);color:var(--danger);border-radius:3px;background:none;cursor:pointer;font-family:inherit">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }
+
+  function seccionHtml(sec, secIdx){
+    return `<div style="margin-bottom:14px;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+      <div style="background:${sec.color};color:#fff;padding:6px 10px;display:flex;align-items:center;gap:8px">
+        <span style="font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:500;flex:1">${sec.label}</span>
+        ${secIdx>0?`<button onclick="moverSeccion(${secIdx},-1)" style="font-size:10px;padding:1px 7px;border:1px solid rgba(255,255,255,.4);border-radius:3px;background:none;color:#fff;cursor:pointer;font-family:inherit">↑</button>`:''}
+        ${secIdx<secciones.length-1?`<button onclick="moverSeccion(${secIdx},1)" style="font-size:10px;padding:1px 7px;border:1px solid rgba(255,255,255,.4);border-radius:3px;background:none;color:#fff;cursor:pointer;font-family:inherit">↓</button>`:''}
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed">
+        <colgroup>
+          <col style="width:90px"><col style="width:28%"><col style="width:15%"><col style="width:100px"><col style="width:auto"><col style="width:80px">
+        </colgroup>
+        <thead>
+          <tr style="background:var(--cream)">
+            <th style="padding:5px 6px;text-align:left;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);font-weight:500;border-bottom:0.5px solid var(--border);border-right:0.5px solid #D8D0C8">Hora</th>
+            <th style="padding:5px 6px;text-align:left;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);font-weight:500;border-bottom:0.5px solid var(--border);border-right:0.5px solid #D8D0C8">Actividad</th>
+            <th style="padding:5px 6px;text-align:left;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);font-weight:500;border-bottom:0.5px solid var(--border);border-right:0.5px solid #D8D0C8">Proveedor</th>
+            <th style="padding:5px 6px;text-align:left;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);font-weight:500;border-bottom:0.5px solid var(--border);border-right:0.5px solid #D8D0C8">Teléfono</th>
+            <th style="padding:5px 6px;text-align:left;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);font-weight:500;border-bottom:0.5px solid var(--border);border-right:0.5px solid #D8D0C8">Observaciones</th>
+            <th style="padding:5px 6px;border-bottom:0.5px solid var(--border)"></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sec.filas.map((f,fi)=>filaHtml(f,secIdx,fi,sec.filas.length)).join('')}
+        </tbody>
+      </table>
+      <div style="padding:6px 10px;background:var(--cream);border-top:0.5px solid var(--border)">
+        <button class="btn-add" style="margin:0;width:auto;padding:4px 12px" onclick="agregarFilaTiming(${secIdx})">+ Agregar actividad</button>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="tc ${activeTab==='timing'?'act':''}" data-tab="timing">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:13px;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="font-size:13px;font-weight:500;flex:1">Anclas de tiempo</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px">
+        <span style="color:var(--text-muted)">Maquillaje: <strong style="color:var(--text)">${fmt12(a.maquillaje)}</strong></span>
+        <span style="color:var(--text-muted)">Ceremonia: <strong style="color:var(--text)">${fmt12(a.ceremonia)}</strong></span>
+        <span style="color:var(--text-muted)">Recepción: <strong style="color:var(--text)">${fmt12(a.recepcion)}</strong></span>
+        <span style="color:var(--text-muted)">Cierre: <strong style="color:var(--text)">${fmt12(a.cierre)}</strong></span>
+      </div>
+      <button class="btn-s" style="font-size:11px;padding:4px 10px" onclick="resetTiming()">Reconfigurlar anclas</button>
+    </div>
+  </div>
+  ${secciones.map((sec,si)=>seccionHtml(sec,si)).join('')}
+  <div style="display:flex;gap:8px;margin-top:4px">
+    <button class="btn-p" onclick="generarPDFTiming()">📄 Generar PDF horizontal</button>
+  </div>
+  </div>`;
+}
+
+/* ACCIONES TIMING */
+function updateFilaTiming(secIdx, filaIdx, campo, valor){
+  const p = getP(); if(!p||!p.timing) return;
+  p.timing.secciones[secIdx].filas[filaIdx][campo] = valor;
+  p._localTs = new Date().toISOString();
+  save();
+}
+
+function selectProvTiming(secIdx, filaIdx, sel){
+  const p = getP(); if(!p||!p.timing) return;
+  const val = sel.value;
+  if(val === '__manual__'){
+    p.timing.secciones[secIdx].filas[filaIdx].provNombre = '';
+    p.timing.secciones[secIdx].filas[filaIdx]._manual = true;
+    p.timing.secciones[secIdx].filas[filaIdx].tel = '';
+  } else {
+    const opt = sel.options[sel.selectedIndex];
+    const tel = opt.getAttribute('data-tel')||'';
+    p.timing.secciones[secIdx].filas[filaIdx].provNombre = val;
+    p.timing.secciones[secIdx].filas[filaIdx].tel = tel;
+    p.timing.secciones[secIdx].filas[filaIdx]._manual = false;
+  }
+  p._localTs = new Date().toISOString();
+  save();
+  renderMain();
+}
+
+function moverFila(secIdx, filaIdx, dir){
+  const p = getP(); if(!p||!p.timing) return;
+  const filas = p.timing.secciones[secIdx].filas;
+  const newIdx = filaIdx + dir;
+  if(newIdx < 0 || newIdx >= filas.length) return;
+  const tmp = filas[filaIdx];
+  filas[filaIdx] = filas[newIdx];
+  filas[newIdx] = tmp;
+  p._localTs = new Date().toISOString();
+  save(); renderMain();
+}
+
+function eliminarFila(secIdx, filaIdx){
+  const p = getP(); if(!p||!p.timing) return;
+  p.timing.secciones[secIdx].filas.splice(filaIdx, 1);
+  p._localTs = new Date().toISOString();
+  save(); renderMain();
+}
+
+function agregarFilaTiming(secIdx){
+  const p = getP(); if(!p||!p.timing) return;
+  const sec = p.timing.secciones[secIdx];
+  const ultimaHora = sec.filas.length > 0 ? sec.filas[sec.filas.length-1].hora : '';
+  const nuevaHora = ultimaHora ? sumarMin(ultimaHora, 30) : '';
+  sec.filas.push({id:'f_'+Date.now(), hora:nuevaHora, actividad:'', provNombre:'', tel:'', obs:''});
+  p._localTs = new Date().toISOString();
+  save(); renderMain();
+}
+
+function moverSeccion(secIdx, dir){
+  const p = getP(); if(!p||!p.timing) return;
+  const secs = p.timing.secciones;
+  const newIdx = secIdx + dir;
+  if(newIdx < 0 || newIdx >= secs.length) return;
+  const tmp = secs[secIdx];
+  secs[secIdx] = secs[newIdx];
+  secs[newIdx] = tmp;
+  p._localTs = new Date().toISOString();
+  save(); renderMain();
+}
+
+function resetTiming(){
+  if(!confirm('Esto va a resetear el timing y perder los cambios. Confirmar?')) return;
+  const p = getP(); if(!p) return;
+  p.timing = {};
+  p._localTs = new Date().toISOString();
+  save(); renderMain();
+}
+
+/* PDF TIMING */
+function generarPDFTiming(){
+  const p = getP(); if(!p||!p.timing) return;
+  const t = p.timing;
+  const a = t.anclas||{};
+  const secciones = t.secciones||[];
+
+  function secHtml(sec){
+    if(!sec.filas.length) return '';
+    const pdata = p.provs_data||{};
+    const equipoMap = {
+      'Alex Petricek':'Alex Petricek',
+    };
+    if(p.wa_asignada) equipoMap[waName(p)] = waName(p);
+    function getProvDisplay(provNombre){
+      if(!provNombre) return '';
+      // AP team - return as-is
+      if(provNombre==='Alex Petricek'||provNombre===waName(p)) return provNombre;
+      // External provider - look up real name
+      const d = pdata[provNombre];
+      return (d&&d.nombre) ? d.nombre : provNombre;
+    }
+    const filas = sec.filas.map((f,i)=>`<tr style="${i%2===0?'':'background:#FAF8F5'}">
+      <td style="padding:5px 7px;border-right:0.5px solid #D8D0C8;border-bottom:0.5px solid #E8E4DC;white-space:nowrap;font-weight:500">${fmt12(f.hora)}</td>
+      <td style="padding:5px 7px;border-right:0.5px solid #D8D0C8;border-bottom:0.5px solid #E8E4DC">${f.actividad||''}</td>
+      <td style="padding:5px 7px;border-right:0.5px solid #D8D0C8;border-bottom:0.5px solid #E8E4DC">${getProvDisplay(f.provNombre)}</td>
+      <td style="padding:5px 7px;border-right:0.5px solid #D8D0C8;border-bottom:0.5px solid #E8E4DC;white-space:nowrap">${f.tel||''}</td>
+      <td style="padding:5px 7px;border-bottom:0.5px solid #E8E4DC;color:#6B6560">${f.obs||''}</td>
+    </tr>`).join('');
+    return `<tr><td colspan="5" style="background:${sec.color};color:#fff;padding:4px 7px;font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:500">${sec.label}</td></tr>${filas}`;
+  }
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <style>
+    @page{size:A4 landscape;margin:15mm 12mm}
+    body{font-family:'DM Sans',Arial,sans-serif;padding:0;color:#1A1A1A;font-size:11px}
+    .hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;border-bottom:2px solid #B8A48A;padding-bottom:10px}
+    .logo{font-size:13px;letter-spacing:3px;font-weight:500}
+    .logo span{color:#B8A48A}
+    h1{font-size:18px;font-weight:400;margin:3px 0 2px;font-family:Georgia,serif}
+    .sub{font-size:10px;color:#6B6560}
+    .anclas{text-align:right;font-size:10px;color:#6B6560;line-height:1.7}
+    table{width:100%;border-collapse:collapse;border:1px solid #C8C0B0}
+    th{padding:5px 7px;text-align:left;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#8A7560;font-weight:500;background:#EDE9E1;border-bottom:1px solid #C8C0B0;border-right:0.5px solid #C8C0B0}
+    td{font-size:10px;vertical-align:top}
+    .footer{margin-top:10px;padding-top:8px;border-top:0.5px solid #E8E4DC;display:flex;justify-content:space-between;font-size:9px;color:#A09890}
+  </style></head><body>
+  <div class="hdr">
+    <div>
+      <div class="logo">AP <span>|</span> PLANNER COACH</div>
+      <h1>${p.novia||'Novia'} & ${p.novio||'Novio'}</h1>
+      <div class="sub">${p.fecha_boda?fmtDate(p.fecha_boda):''} · ${p.local_nombre||''} · ${p.invitados||'?'} invitados · WA: ${waName(p)}</div>
+    </div>
+    <div class="anclas">
+      <div><strong style="color:#1A1A1A">Inicio maquillaje:</strong> ${fmt12(a.maquillaje)}</div>
+      <div><strong style="color:#1A1A1A">Ceremonia:</strong> ${fmt12(a.ceremonia)}</div>
+      <div><strong style="color:#1A1A1A">Recepción:</strong> ${fmt12(a.recepcion)}</div>
+      <div><strong style="color:#1A1A1A">Cierre:</strong> ${fmt12(a.cierre)}</div>
+    </div>
+  </div>
+  <table>
+    <thead><tr>
+      <th style="width:8%">Hora</th>
+      <th style="width:32%;border-right:0.5px solid #C8C0B0">Actividad</th>
+      <th style="width:16%;border-right:0.5px solid #C8C0B0">Proveedor</th>
+      <th style="width:10%;border-right:0.5px solid #C8C0B0">Teléfono</th>
+      <th>Observaciones</th>
+    </tr></thead>
+    <tbody>${secciones.map(secHtml).join('')}</tbody>
+  </table>
+  <div class="footer">
+    <span>AP | Planner Coach · Lima · ${new Date().getFullYear()}</span>
+    <span>Documento confidencial · Solo para equipo de coordinación</span>
+  </div>
+  </body></html>`;
+
+  const win = window.open('','_blank');
+  win.document.write(html);
+  win.document.close();
+  setTimeout(()=>win.print(), 800);
+}
+
+
+// Start the app
+initApp();
 </script>
 </body>
 </html>
